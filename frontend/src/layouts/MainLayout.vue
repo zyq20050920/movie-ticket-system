@@ -22,7 +22,16 @@ const navItems = computed(() => {
       name: 'home',
       label: '电影广场',
       to: { name: 'home' },
-      active: route.name === 'home' || route.name === 'movie-detail',
+      active:
+        route.name === 'home' ||
+        route.name === 'movie-detail' ||
+        route.name === 'seat-selection',
+    },
+    {
+      name: 'my-orders',
+      label: '我的订单',
+      to: { name: 'my-orders' },
+      active: route.name === 'my-orders',
     },
   ]
   if (isAdmin.value) {
@@ -44,6 +53,12 @@ const navItems = computed(() => {
         label: '场次管理',
         to: { name: 'admin-showtimes' },
         active: route.name === 'admin-showtimes',
+      },
+      {
+        name: 'admin-orders',
+        label: '订单管理',
+        to: { name: 'admin-orders' },
+        active: route.name === 'admin-orders',
       },
     )
   }

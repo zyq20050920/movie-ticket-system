@@ -60,6 +60,46 @@ export function formatPrice(value) {
   return Number.isFinite(price) ? `¥${price.toFixed(2)}` : '—'
 }
 
+export function formatSeatLabel(rowNo, colNo) {
+  return `${rowNo}排${colNo}列`
+}
+
+export function formatTimeRange(startTime, endTime) {
+  return `${formatTime(startTime)} - ${formatTime(endTime)}`
+}
+
+export function orderStatusLabel(status) {
+  if (status === 'PENDING_PAYMENT') {
+    return '待支付'
+  }
+  if (status === 'PAID') {
+    return '已支付 · 已出票'
+  }
+  if (status === 'CANCELLED') {
+    return '已取消'
+  }
+  if (status === 'REFUNDED') {
+    return '已退款'
+  }
+  return '未知状态'
+}
+
+export function orderStatusClass(status) {
+  if (status === 'PENDING_PAYMENT') {
+    return 'is-pending'
+  }
+  if (status === 'PAID') {
+    return 'is-paid'
+  }
+  if (status === 'CANCELLED') {
+    return 'is-cancelled'
+  }
+  if (status === 'REFUNDED') {
+    return 'is-refunded'
+  }
+  return 'is-cancelled'
+}
+
 export function toDateTimeInputValue(value) {
   if (!value) {
     return ''

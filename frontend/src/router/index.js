@@ -33,6 +33,18 @@ const routes = [
         meta: { title: '电影详情 · 电影票务管理系统' },
       },
       {
+        path: 'showtimes/:showtimeId/seats',
+        name: 'seat-selection',
+        component: () => import('@/views/SeatSelectionView.vue'),
+        meta: { title: '选择座位 · 电影票务管理系统' },
+      },
+      {
+        path: 'orders',
+        name: 'my-orders',
+        component: () => import('@/views/MyOrdersView.vue'),
+        meta: { title: '我的订单 · 电影票务管理系统' },
+      },
+      {
         path: 'admin/movies',
         name: 'admin-movies',
         component: () => import('@/views/AdminMoviesView.vue'),
@@ -49,6 +61,12 @@ const routes = [
         name: 'admin-showtimes',
         component: () => import('@/views/AdminShowtimesView.vue'),
         meta: { title: '场次管理 · 电影票务管理系统', requiresAdmin: true },
+      },
+      {
+        path: 'admin/orders',
+        name: 'admin-orders',
+        component: () => import('@/views/AdminOrdersView.vue'),
+        meta: { title: '订单管理 · 电影票务管理系统', requiresAdmin: true },
       },
     ],
   },

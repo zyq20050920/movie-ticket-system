@@ -78,10 +78,11 @@
 | `user_id` | BIGINT | 外键 → `users.id` |
 | `showtime_id` | BIGINT | 外键 → `showtimes.id` |
 | `total_amount` | DECIMAL(10,2) | 订单总金额，必须大于等于 0 |
-| `status` | ENUM('待支付','已支付已出票','已取消','已退款') | 订单状态，默认 `待支付` |
+| `status` | ENUM('PENDING_PAYMENT','PAID','CANCELLED','REFUNDED') | 订单状态，默认 `PENDING_PAYMENT` |
 | `pickup_code` | VARCHAR(20) | 取票码，可空，非空时唯一 |
 | `created_at` | DATETIME | 创建时间，默认当前时间 |
 | `paid_at` | DATETIME | 支付时间，待支付时为空 |
+| `refunded_at` | DATETIME | 退款时间，未退款时为空 |
 
 ### 2.6 `order_seats` 订单座位表
 
@@ -93,15 +94,17 @@
 | `row_no` | INT | 座位行号，必须大于 0 |
 | `col_no` | INT | 座位列号，必须大于 0 |
 | `price` | DECIMAL(8,2) | 该座位票价，必须大于等于 0 |
+| `occupancy_key` | VARCHAR(64) | 有效占用键，可空；有效占用时为 `showtimeId:rowNo:colNo`，释放后为 `NULL` |
 
 **防重复售座约束：**
 
 ```sql
-UNIQUE KEY uk_order_seats_showtime_seat (showtime_id, row_no, col_no)
+UNIQUE KEY uk_order_seats_active_seat (occupancy_key)
 ```
 
-同一场次的同一行、同一列只能存在一条订单座位记录，从数据库层阻止重复售出。
-已实测重复插入会返回 MySQL 错误 `1062 Duplicate entry`。
+同一场次同一座位同时只能存在一条有效占用记录，从数据库层阻止重复售出。MySQL 唯一索引允许多个 `NULL`，因此取消或退款时把 `occupancy_key` 置空即可释放座位，同时保留订单座位历史记录。
+
+辅助索引 `idx_order_seats_showtime_active (showtime_id, occupancy_key)` 用于快速查询场次的有效占用座位。
 
 ## 3. 表关系
 
@@ -122,8 +125,9 @@ users 1 ─── N orders 1 ─── N order_seats N ─── 1 showtimes N �
 | --- | --- | --- |
 | V1 | `V1__create_core_tables.sql` | 创建 6 张核心表、索引、外键与检查约束 |
 | V2 | `V2__seed_cinema_data.sql` | 写入默认账号、8 部电影、3 个影厅和 9 个未来场次 |
+| V3 | `V3__order_ticket_workflow.sql` | 订单状态改为英文状态码，增加退款时间，增加订单座位占用键与唯一约束 |
 
-后端启动时会自动执行 `validate` 和 `migrate`。已执行过的迁移不能再修改；后续结构变更必须新增版本文件，例如 `V3__...sql`。
+后端启动时会自动执行 `validate` 和 `migrate`。已执行过的迁移不能再修改；后续结构变更必须新增版本文件，例如 `V4__...sql`。
 
 ## 5. 种子数据
 
@@ -173,7 +177,7 @@ users 1 ─── N orders 1 ─── N order_seats N ─── 1 showtimes N �
 
 ### 5.5 订单与订单座位
 
-本阶段只要求基础数据，`orders` 和 `order_seats` 表已创建但暂未写入种子订单；订单相关数据将在后续业务阶段生成。
+`orders` 和 `order_seats` 表已创建，但不预置种子订单；用户完成选座下单后会产生真实订单数据。交易接口与状态机说明见 [docs/ORDERS.md](./ORDERS.md)。
 
 ## 6. 本地数据库配置
 
@@ -205,9 +209,13 @@ mvn spring-boot:run
 
 启动后端后，日志中应出现：
 
+V3 迁移完成后的启动日志应包含版本 v3；例如已有 V1/V2 的数据库会显示：
+
 ```text
-Successfully applied 2 migrations to schema `movie_ticket`, now at version v2
+Successfully applied 1 migration to schema `movie_ticket`, now at version v3
 ```
+
+全新数据库首次启动则会一次性应用 V1、V2、V3 三条迁移，最终版本同样为 v3。
 
 健康检查仍应返回：
 
@@ -240,12 +248,12 @@ PowerShell 可使用：
 脚本会输出并检查：
 
 - 数据库字符集为 `utf8mb4`，6 张核心业务表存在；
-- Flyway 版本 V1、V2 均执行成功；
+- Flyway 版本 V1、V2、V3 均执行成功；
 - 行数：users=4、movies=8、halls=3、showtimes=9、orders=0、order_seats=0；
 - 未来场次数量不少于 6（当前为 9）；
 - 4 个账号的哈希均为 60 位、`$2a$10$` 前缀；
-- 唯一索引 `uk_order_seats_showtime_seat` 的列顺序为 `showtime_id, row_no, col_no`；
-- 不存在重复座位、同厅重叠场次。
+- 订单座位存在唯一索引 `uk_order_seats_active_seat (occupancy_key)` 与索引 `idx_order_seats_showtime_active (showtime_id, occupancy_key)`；
+- 不存在重复有效占用座位、同厅重叠场次。
 
 也可以直接执行以下 SQL 快速核对：
 
@@ -255,5 +263,5 @@ SELECT COUNT(*) FROM movies;
 SELECT COUNT(*) FROM halls;
 SELECT COUNT(*) FROM showtimes WHERE start_time > NOW();
 SELECT username, role, status FROM users ORDER BY id;
-SHOW INDEX FROM order_seats WHERE Key_name = 'uk_order_seats_showtime_seat';
+SHOW INDEX FROM order_seats WHERE Key_name = 'uk_order_seats_active_seat';
 ```

@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft, ArrowRight, Tickets } from '@element-plus/icons-vue'
 
@@ -21,6 +21,7 @@ import {
 import { unwrapData } from '@/utils/response'
 
 const route = useRoute()
+const router = useRouter()
 
 const movie = ref(null)
 const loading = ref(true)
@@ -57,7 +58,7 @@ function handleChooseShowtime(showtime) {
     ElMessage.warning('该场次暂不可选')
     return
   }
-  ElMessage.info('选座功能将在下一阶段开放，敬请期待')
+  router.push({ name: 'seat-selection', params: { showtimeId: showtime.id } })
 }
 
 watch(
@@ -146,7 +147,7 @@ watch(
               <p class="eyebrow">SHOWTIMES</p>
               <h2 id="showtimes-title">未来场次</h2>
             </div>
-            <p class="showtimes-note">场次信息实时读取，选座功能将在下一阶段开放。</p>
+            <p class="showtimes-note">选择场次后进入选座页面，座位状态实时同步。</p>
           </div>
 
           <div v-if="movie.showtimes?.length" class="showtime-list">

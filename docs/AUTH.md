@@ -197,12 +197,14 @@ Authorization: Bearer <JWT>
 | `/api/auth/login` | POST | 公开 |
 | `/api/auth/register` | POST | 公开 |
 | `/api/auth/me` | GET | 登录（USER 或 ADMIN） |
+| `/api/showtimes/{showtimeId}/seats` | GET | 登录（USER 或 ADMIN） |
+| `/api/orders/**` | 任意 | 登录（USER 或 ADMIN）；普通用户仅可访问本人订单，管理员查看全部订单使用 `/api/admin/orders` |
 | `/api/admin/**` | 任意 | 登录且角色为 ADMIN |
 | 其他 `/api/**` | 任意 | 登录（USER 或 ADMIN） |
 | `/`、`/index.html`、`/favicon.svg`、`/assets/**`、`/posters/**`、`/uploads/**`、根目录图标文件 | GET 等 | 公开的静态资源路径 |
 | 预检请求 | OPTIONS | 公开 |
 
-管理员权限控制通过 `SecurityConfig` 中 `.requestMatchers("/api/admin/**").hasRole("ADMIN")` 预留；后续新增管理员业务接口放在 `/api/admin/**` 下即可自动受 ADMIN 角色保护。
+管理员权限控制通过 `SecurityConfig` 中 `.requestMatchers("/api/admin/**").hasRole("ADMIN")` 实现，当前已保护管理员 ping、电影、影厅、场次与订单接口；后续新增管理员接口放在 `/api/admin/**` 下即可自动受 ADMIN 角色保护。
 
 ## 5. 后端实现
 
@@ -234,14 +236,18 @@ Authorization: Bearer <JWT>
 | --- | --- | --- |
 | `/login` | 登录页 | 已登录时重定向首页 |
 | `/register` | 注册页 | 已登录时重定向首页 |
-| `/` | 主布局 + 首页 | 未登录时重定向 `/login`，并携带 `redirect` |
+| `/` | 主布局 + 电影广场 | 未登录时重定向 `/login`，并携带 `redirect` |
+| `/movies/:id` | 电影详情 | 登录 |
+| `/showtimes/:showtimeId/seats` | 选座页 | 登录 |
+| `/orders` | 我的订单 | 登录 |
+| `/admin/movies`、`/admin/halls`、`/admin/showtimes`、`/admin/orders` | 管理员页面 | 登录且角色为 ADMIN |
 
 ### 6.2 状态与存储
 
 - `src/stores/auth.js`：保存 `token` 与 `user`，提供 `login`、`register`、`fetchCurrentUser`、`logout`、`clearSession`。
 - `src/utils/authStorage.js`：localStorage 键为 `movie_ticket_token`、`movie_ticket_user`。
 - 进入主布局时通过 `GET /api/auth/me` 刷新当前用户信息；若会话失效，401 响应会触发统一处理。
-- 登录成功后进入首页；注册成功后跳回登录页并通过查询参数预填账号。
+- 登录成功后进入电影广场；注册成功后跳回登录页并通过查询参数预填账号。
 
 ### 6.3 Axios 拦截器
 
@@ -252,8 +258,9 @@ Authorization: Bearer <JWT>
 ### 6.4 页面
 
 - 登录页与注册页使用统一的 `AuthLayout`：左侧展示电影票务品牌与安全特性，右侧为深色表单卡片。
-- 主布局 `MainLayout` 顶部显示品牌、当前用户昵称、账号、角色标签与“退出登录”按钮。
-- 首页 `HomeView` 显示欢迎语、后端健康状态与本阶段能力概览；电影与选座入口暂未开放。
+- 主布局 `MainLayout` 顶部显示品牌、导航、当前用户昵称、账号、角色标签与“退出登录”按钮；管理员导航仅在 ADMIN 角色下显示。
+- `HomeView` 为电影广场，支持搜索、筛选与分页；`MovieDetailView` 展示电影信息与未来场次；`SeatSelectionView` 提供选座与下单；`MyOrdersView` 展示本人订单并支持支付、取消与退款。
+- 管理员页面提供电影、影厅、场次与订单管理；普通用户访问管理员路由会被路由守卫送回电影广场。
 
 ## 7. 本地配置
 

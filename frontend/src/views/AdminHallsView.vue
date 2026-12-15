@@ -154,7 +154,7 @@ onMounted(loadHalls)
           <p class="admin-eyebrow"><span></span> ADMIN · HALLS</p>
           <h1 class="admin-title">影厅管理</h1>
           <p class="admin-subtitle">
-            维护影厅名称、放映类型与座位布局；座椅行列决定后续选座页面的座位数量。
+            维护影厅名称、放映类型与座位布局；座椅行列决定选座页面的座位数量。
           </p>
         </div>
         <el-button type="primary" :icon="Plus" @click="openCreate">新增影厅</el-button>

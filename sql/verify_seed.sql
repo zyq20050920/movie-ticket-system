@@ -15,7 +15,7 @@ FROM information_schema.tables
 WHERE table_schema = 'movie_ticket'
   AND table_name IN ('users', 'movies', 'halls', 'showtimes', 'orders', 'order_seats');
 
--- 期望：V1、V2 两条成功记录
+-- 期望：V1、V2、V3 三条成功记录
 SELECT installed_rank, version, description, success
 FROM flyway_schema_history
 ORDER BY installed_rank;
@@ -54,14 +54,18 @@ SELECT id, username, nickname, role, status,
 FROM users
 ORDER BY id;
 
--- 期望：Non_unique=0，索引列顺序依次为 showtime_id, row_no, col_no
-SHOW INDEX FROM order_seats WHERE Key_name = 'uk_order_seats_showtime_seat';
+-- 期望：occupancy_key 上的唯一索引，用于约束同一场次同一座位的有效占用
+SHOW INDEX FROM order_seats WHERE Key_name = 'uk_order_seats_active_seat';
+
+-- 期望：showtime_id, occupancy_key 上的普通索引，用于座位图查询
+SHOW INDEX FROM order_seats WHERE Key_name = 'idx_order_seats_showtime_active';
 
 -- 期望：0，0
 SELECT
     (SELECT COUNT(*) FROM (
         SELECT showtime_id, row_no, col_no
         FROM order_seats
+        WHERE occupancy_key IS NOT NULL
         GROUP BY showtime_id, row_no, col_no
         HAVING COUNT(*) > 1
     ) duplicate_seats) AS duplicate_seat_groups,
