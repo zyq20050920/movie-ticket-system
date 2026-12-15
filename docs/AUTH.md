@@ -148,7 +148,7 @@ Authorization: Bearer <JWT>
 
 未携带令牌、令牌非法或过期返回 HTTP 401。
 
-### 3.4 管理员预留接口
+### 3.4 管理员角色验证（ping）
 
 `GET /api/admin/ping`（需要 ADMIN）
 
@@ -175,7 +175,7 @@ Authorization: Bearer <JWT>
 }
 ```
 
-未登录访问返回 HTTP 401。该接口只用于验证管理员的角色权限预留，不包含具体业务。
+未登录访问返回 HTTP 401。该接口用于快速验证管理员的角色权限，不包含具体业务。
 
 ### 3.5 健康检查
 
@@ -202,9 +202,10 @@ Authorization: Bearer <JWT>
 | `/api/admin/**` | 任意 | 登录且角色为 ADMIN |
 | 其他 `/api/**` | 任意 | 登录（USER 或 ADMIN） |
 | `/`、`/index.html`、`/favicon.svg`、`/assets/**`、`/posters/**`、`/uploads/**`、根目录图标文件 | GET 等 | 公开的静态资源路径 |
+| `/login`、`/register`、`/orders`、`/movies/**`、`/showtimes/**`、`/admin/**` | GET | 公开的 SPA 页面外壳；实际页面数据仍通过后端接口鉴权 |
 | 预检请求 | OPTIONS | 公开 |
 
-管理员权限控制通过 `SecurityConfig` 中 `.requestMatchers("/api/admin/**").hasRole("ADMIN")` 实现，当前已保护管理员 ping、电影、影厅、场次与订单接口；后续新增管理员接口放在 `/api/admin/**` 下即可自动受 ADMIN 角色保护。
+管理员权限控制通过 `SecurityConfig` 中 `.requestMatchers("/api/admin/**").hasRole("ADMIN")` 实现，当前已保护管理员 ping、电影、影厅、场次、订单监控、用户管理与统计接口；新增管理员接口放在 `/api/admin/**` 下即可自动受 ADMIN 角色保护。
 
 ## 5. 后端实现
 
@@ -240,7 +241,7 @@ Authorization: Bearer <JWT>
 | `/movies/:id` | 电影详情 | 登录 |
 | `/showtimes/:showtimeId/seats` | 选座页 | 登录 |
 | `/orders` | 我的订单 | 登录 |
-| `/admin/movies`、`/admin/halls`、`/admin/showtimes`、`/admin/orders` | 管理员页面 | 登录且角色为 ADMIN |
+| `/admin`、`/admin/movies`、`/admin/halls`、`/admin/showtimes`、`/admin/orders`、`/admin/users` | 管理后台页面（统计看板、电影、影厅、场次、订单监控、用户管理） | 登录且角色为 ADMIN |
 
 ### 6.2 状态与存储
 
@@ -258,9 +259,9 @@ Authorization: Bearer <JWT>
 ### 6.4 页面
 
 - 登录页与注册页使用统一的 `AuthLayout`：左侧展示电影票务品牌与安全特性，右侧为深色表单卡片。
-- 主布局 `MainLayout` 顶部显示品牌、导航、当前用户昵称、账号、角色标签与“退出登录”按钮；管理员导航仅在 ADMIN 角色下显示。
+- 主布局 `MainLayout` 顶部显示品牌、导航、当前用户昵称、账号、角色标签与“退出登录”按钮；管理员登录后顶部显示“管理后台”，六个后台模块通过 `AdminLayout` 二级导航进入。
 - `HomeView` 为电影广场，支持搜索、筛选与分页；`MovieDetailView` 展示电影信息与未来场次；`SeatSelectionView` 提供选座与下单；`MyOrdersView` 展示本人订单并支持支付、取消与退款。
-- 管理员页面提供电影、影厅、场次与订单管理；普通用户访问管理员路由会被路由守卫送回电影广场。
+- 管理员页面提供统计看板、电影、影厅、场次、订单监控与用户管理；普通用户访问管理员路由会被路由守卫送回电影广场。
 
 ## 7. 本地配置
 
@@ -315,11 +316,13 @@ try {
 
 预期结果：登录 `code=0`、角色为 `ADMIN`；`/api/auth/me` 返回当前用户；未登录请求返回 `401`；错误密码返回 `401` 且提示“账号或密码错误”。
 
-学生账号访问 `GET /api/admin/ping` 应返回 `403`，管理员同接口返回 `200`。
+普通用户访问 `GET /api/admin/ping` 应返回 `403`，管理员同接口返回 `200`。
+
+被禁用用户登录返回 `403`，其已有 Token 访问受保护接口返回 `401`；重新启用后可再次登录。用户管理接口 `GET /api/admin/users`、`PATCH /api/admin/users/{id}/status` 与统计接口 `GET /api/admin/stats` 同样仅 ADMIN 可访问，且管理员不能修改自己或管理员账号的状态。
 
 ### 8.2 浏览器验证
 
-1. 访问 `http://localhost:5173`，未登录时应跳转到登录页；
+1. 访问 `http://localhost:8080`（需先构建前端）或 `http://localhost:5173`，未登录时应跳转到登录页；
 2. 输入错误密码，页面应显示“账号或密码错误”；
 3. 使用任一默认账号登录，应进入首页，顶部显示昵称与角色；
 4. 点击“退出登录”，应回到登录页；

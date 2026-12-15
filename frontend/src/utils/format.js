@@ -100,6 +100,14 @@ export function orderStatusClass(status) {
   return 'is-cancelled'
 }
 
+export function userRoleLabel(role) {
+  return role === 'ADMIN' ? '管理员' : '普通用户'
+}
+
+export function userStatusLabel(status) {
+  return status === 'ACTIVE' ? '启用' : '已禁用'
+}
+
 export function toDateTimeInputValue(value) {
   if (!value) {
     return ''

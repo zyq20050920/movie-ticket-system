@@ -23,9 +23,10 @@ public class AdminOrderController {
     public ApiResponse<PageResponse<OrderResponse>> list(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int pageSize,
-            @RequestParam(required = false) OrderStatus status
+            @RequestParam(required = false) OrderStatus status,
+            @RequestParam(required = false) String keyword
     ) {
-        return ApiResponse.ok(orderService.listAllOrders(status, page, pageSize));
+        return ApiResponse.ok(orderService.listAllOrders(status, keyword, page, pageSize));
     }
 
     @GetMapping("/{id}")

@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import {
+  ElInput,
   ElMessage,
   ElOption,
   ElPagination,
@@ -8,6 +9,7 @@ import {
   ElTable,
   ElTableColumn,
 } from 'element-plus'
+import { Refresh, Search } from '@element-plus/icons-vue'
 
 import '@/styles/admin.css'
 import { fetchAdminOrders } from '@/api/orders'
@@ -35,6 +37,7 @@ const total = ref(0)
 const page = ref(1)
 const pageSize = ref(10)
 const statusFilter = ref('')
+const keyword = ref('')
 const loading = ref(false)
 const errorMessage = ref('')
 
@@ -48,6 +51,9 @@ async function loadOrders() {
     const params = { page: page.value, pageSize: pageSize.value }
     if (statusFilter.value) {
       params.status = statusFilter.value
+    }
+    if (keyword.value.trim()) {
+      params.keyword = keyword.value.trim()
     }
     const data = unwrapData(await fetchAdminOrders(params), '订单列表加载失败')
     if (sequence !== requestSequence) {
@@ -74,13 +80,14 @@ async function loadOrders() {
   }
 }
 
-function handleFilterChange() {
+function handleSearch() {
   page.value = 1
   loadOrders()
 }
 
 function handleReset() {
   statusFilter.value = ''
+  keyword.value = ''
   page.value = 1
   loadOrders()
 }
@@ -105,19 +112,29 @@ onMounted(loadOrders)
       <header class="admin-hero">
         <div>
           <p class="admin-eyebrow"><span></span> ADMIN · ORDERS</p>
-          <h1 class="admin-title">订单管理</h1>
+          <h1 class="admin-title">订单监控</h1>
           <p class="admin-subtitle">
-            查看全部用户订单、交易状态、座位与取票码；订单操作仅限订单本人执行。
+            查看全部订单，支持按状态及订单号、用户、电影关键字筛选。
           </p>
         </div>
       </header>
 
       <div class="admin-toolbar">
+        <el-input
+          v-model="keyword"
+          class="admin-search"
+          :prefix-icon="Search"
+          placeholder="订单号 / 用户 / 电影关键字"
+          clearable
+          maxlength="100"
+          @keyup.enter="handleSearch"
+          @clear="handleSearch"
+        />
         <el-select
           v-model="statusFilter"
           class="admin-filter-select"
           placeholder="全部状态"
-          @change="handleFilterChange"
+          @change="handleSearch"
         >
           <el-option
             v-for="item in STATUS_OPTIONS"
@@ -127,7 +144,8 @@ onMounted(loadOrders)
           />
         </el-select>
         <div class="admin-toolbar__actions">
-          <el-button @click="handleReset">重置</el-button>
+          <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
+          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
         </div>
         <span class="admin-toolbar__count">共 {{ total }} 笔订单</span>
       </div>
@@ -149,6 +167,8 @@ onMounted(loadOrders)
               <div class="admin-table-title">
                 <strong>{{ row.orderNo }}</strong>
                 <small>{{ formatDateTime(row.createdAt) }} 下单</small>
+                <small v-if="row.paidAt">{{ formatDateTime(row.paidAt) }} 支付</small>
+                <small v-else>尚未支付</small>
               </div>
             </template>
           </el-table-column>

@@ -35,32 +35,12 @@ const navItems = computed(() => {
     },
   ]
   if (isAdmin.value) {
-    items.push(
-      {
-        name: 'admin-movies',
-        label: '电影管理',
-        to: { name: 'admin-movies' },
-        active: route.name === 'admin-movies',
-      },
-      {
-        name: 'admin-halls',
-        label: '影厅管理',
-        to: { name: 'admin-halls' },
-        active: route.name === 'admin-halls',
-      },
-      {
-        name: 'admin-showtimes',
-        label: '场次管理',
-        to: { name: 'admin-showtimes' },
-        active: route.name === 'admin-showtimes',
-      },
-      {
-        name: 'admin-orders',
-        label: '订单管理',
-        to: { name: 'admin-orders' },
-        active: route.name === 'admin-orders',
-      },
-    )
+    items.push({
+      name: 'admin-dashboard',
+      label: '管理后台',
+      to: { name: 'admin-dashboard' },
+      active: route.path.startsWith('/admin'),
+    })
   }
   return items
 })

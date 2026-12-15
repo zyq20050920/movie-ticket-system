@@ -33,7 +33,7 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- 安全与 JWT：第一阶段仅引入依赖，业务鉴权在后续阶段实现 -->
+        <!-- 安全与 JWT：无状态认证、角色鉴权与 401/403 处理 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>

@@ -129,6 +129,8 @@ users 1 ─── N orders 1 ─── N order_seats N ─── 1 showtimes N �
 
 后端启动时会自动执行 `validate` 和 `migrate`。已执行过的迁移不能再修改；后续结构变更必须新增版本文件，例如 `V4__...sql`。
 
+第六阶段不新增数据库迁移，后台统计、订单监控与用户状态管理均复用现有 `users`、`orders`、`order_seats` 等表及 V3 的唯一约束。
+
 ## 5. 种子数据
 
 ### 5.1 电影（8 部）

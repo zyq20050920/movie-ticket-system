@@ -43,3 +43,15 @@ export function updateShowtime(id, payload) {
 export function deleteShowtime(id) {
   return http.delete(`/admin/showtimes/${id}`)
 }
+
+export function fetchAdminUsers(params) {
+  return http.get('/admin/users', { params })
+}
+
+export function updateUserStatus(id, status) {
+  return http.patch(`/admin/users/${id}/status`, { status })
+}
+
+export function fetchAdminStats() {
+  return http.get('/admin/stats')
+}

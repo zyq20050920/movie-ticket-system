@@ -137,10 +137,10 @@ async function handleSubmit() {
       <router-link :to="{ name: 'register' }">立即注册</router-link>
     </p>
 
-    <div class="auth-demo" aria-label="课程演示账号">
-      <span class="auth-demo__label">课程演示账号</span>
+    <div class="auth-demo" aria-label="演示账号">
+      <span class="auth-demo__label">演示账号</span>
       <p>管理员：<code>admin01</code> / <code>Test@1234</code></p>
-      <p>学生：<code>2024001</code> / <code>Test@1234</code></p>
+      <p>普通用户：<code>2024001</code> / <code>Test@1234</code></p>
     </div>
   </AuthLayout>
 </template>

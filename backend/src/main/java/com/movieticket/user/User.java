@@ -76,4 +76,8 @@ public class User {
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
+
+    public void changeStatus(UserStatus status) {
+        this.status = status;
+    }
 }

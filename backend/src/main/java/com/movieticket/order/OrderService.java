@@ -4,6 +4,7 @@ import com.movieticket.common.PageResponse;
 import com.movieticket.common.PageValidator;
 import com.movieticket.common.exception.ApiException;
 import com.movieticket.hall.Hall;
+import com.movieticket.movie.Movie;
 import com.movieticket.order.dto.CreateOrderRequest;
 import com.movieticket.order.dto.OrderResponse;
 import com.movieticket.showtime.Showtime;
@@ -11,6 +12,7 @@ import com.movieticket.showtime.ShowtimeRepository;
 import com.movieticket.showtime.ShowtimeStatus;
 import com.movieticket.user.User;
 import com.movieticket.user.UserRepository;
+import jakarta.persistence.criteria.Join;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.security.SecureRandom;
@@ -19,6 +21,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -26,9 +29,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 @Service
 public class OrderService {
@@ -73,12 +78,35 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<OrderResponse> listAllOrders(OrderStatus status, int page, int pageSize) {
+    public PageResponse<OrderResponse> listAllOrders(
+            OrderStatus status,
+            String keyword,
+            int page,
+            int pageSize
+    ) {
         PageValidator.validate(page, pageSize);
+        String normalizedKeyword = normalizeKeyword(keyword);
+        Specification<Order> specification = (root, query, cb) -> cb.conjunction();
+        if (status != null) {
+            specification = specification.and((root, query, cb) ->
+                    cb.equal(root.get("status"), status));
+        }
+        if (normalizedKeyword != null) {
+            String pattern = likePattern(normalizedKeyword.toLowerCase(Locale.ROOT));
+            specification = specification.and((root, query, cb) -> {
+                Join<Order, User> userJoin = root.join("user");
+                Join<Order, Showtime> showtimeJoin = root.join("showtime");
+                Join<Showtime, Movie> movieJoin = showtimeJoin.join("movie");
+                return cb.or(
+                        cb.like(cb.lower(root.<String>get("orderNo")), pattern, '\\'),
+                        cb.like(cb.lower(userJoin.<String>get("username")), pattern, '\\'),
+                        cb.like(cb.lower(userJoin.<String>get("nickname")), pattern, '\\'),
+                        cb.like(cb.lower(movieJoin.<String>get("title")), pattern, '\\')
+                );
+            });
+        }
         Pageable pageable = pageRequest(page, pageSize);
-        Page<Order> orders = status == null
-                ? orderRepository.findAll(pageable)
-                : orderRepository.findByStatus(status, pageable);
+        Page<Order> orders = orderRepository.findAll(specification, pageable);
         return mapPage(orders);
     }
 
@@ -322,5 +350,24 @@ public class OrderService {
 
     private BigDecimal normalizePrice(BigDecimal price) {
         return price.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private String normalizeKeyword(String keyword) {
+        if (!StringUtils.hasText(keyword)) {
+            return null;
+        }
+        String trimmed = keyword.trim();
+        if (trimmed.length() > 100) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "搜索关键字不能超过 100 个字符");
+        }
+        return trimmed;
+    }
+
+    private String likePattern(String value) {
+        String escaped = value
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+        return "%" + escaped + "%";
     }
 }
