@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600" role="img" aria-label="封神第一部 主题海报">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#090a0b"/>
+      <stop offset="0.5" stop-color="#2d2114"/>
+      <stop offset="1" stop-color="#0a0908"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f7d08a"/>
+      <stop offset="0.5" stop-color="#c38b45"/>
+      <stop offset="1" stop-color="#6c3f1f"/>
+    </radialGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b1e11"/>
+      <stop offset="1" stop-color="#080706"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <circle cx="200" cy="150" r="112" fill="url(#sun)" fill-opacity="0.86"/>
+  <circle cx="200" cy="150" r="135" fill="none" stroke="#e7bd7b" stroke-opacity="0.2"/>
+  <circle cx="200" cy="150" r="154" fill="none" stroke="#e7bd7b" stroke-opacity="0.1"/>
+
+  <g fill="#090807">
+    <path d="M0 356 L52 300 L92 326 L146 270 L190 310 L238 268 L292 320 L334 292 L400 350 V370 H0 Z"/>
+  </g>
+  <g fill="#0b0907">
+    <rect x="86" y="150" width="12" height="208"/>
+    <rect x="120" y="150" width="10" height="208"/>
+    <rect x="152" y="150" width="10" height="208"/>
+    <rect x="238" y="150" width="10" height="208"/>
+    <rect x="270" y="150" width="10" height="208"/>
+    <rect x="302" y="150" width="12" height="208"/>
+    <path d="M60 142 L200 74 L340 142 L318 154 H82 Z"/>
+    <path d="M92 224 L200 178 L308 224 L298 236 H102 Z"/>
+    <rect x="80" y="238" width="240" height="9"/>
+  </g>
+  <g fill="none" stroke="#c79a58" stroke-opacity="0.38" stroke-width="1.5">
+    <path d="M60 142 L200 74 L340 142"/>
+    <path d="M92 224 L200 178 L308 224"/>
+    <path d="M80 238 H320"/>
+    <path d="M86 358 V150 M314 358 V150"/>
+  </g>
+  <path d="M170 358 V274 C170 248 182 234 200 234 C218 234 230 248 230 274 V358 Z" fill="#050403"/>
+  <g fill="none" stroke="#c79a58" stroke-opacity="0.25" stroke-width="1.2">
+    <path d="M118 166 H298" stroke-dasharray="4 8"/>
+    <path d="M126 250 H286" stroke-dasharray="4 8"/>
+  </g>
+
+  <path d="M0 352 H400 V600 H0 Z" fill="url(#ground)" opacity="0.55"/>
+
+  <text x="32" y="36" fill="#e7bd7b" font-size="10" letter-spacing="3" font-family="'Segoe UI', sans-serif">CINEMA SELECTION</text>
+  <text x="368" y="36" text-anchor="end" fill="#cbb28a" font-size="10" letter-spacing="2" font-family="'Segoe UI', sans-serif">2023</text>
+
+  <text x="32" y="446" fill="#f8efdf" font-size="56" font-weight="700" letter-spacing="2" font-family="'Noto Serif SC', 'Songti SC', 'SimSun', serif">封神第一部</text>
+  <text x="34" y="476" fill="#dfbd86" font-size="10.5" letter-spacing="2.2" font-family="Georgia, serif">CREATION OF THE GODS I</text>
+  <text x="32" y="513" fill="#d9cfbf" font-size="15" letter-spacing="1">朝歌风云，天下将变</text>
+  <line x1="32" y1="536" x2="368" y2="536" stroke="#ffffff" stroke-opacity="0.16"/>
+  <text x="32" y="560" fill="#a99b87" font-size="11">导演 乌尔善</text>
+  <text x="368" y="560" text-anchor="end" fill="#a99b87" font-size="11">动作 / 奇幻 / 古装</text>
+</svg>

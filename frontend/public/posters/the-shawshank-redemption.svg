@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600" role="img" aria-label="肖申克的救赎 主题海报">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0e1724"/>
+      <stop offset="0.55" stop-color="#1d2a3a"/>
+      <stop offset="1" stop-color="#080d14"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe8bb" stop-opacity="0.65"/>
+      <stop offset="0.65" stop-color="#ffe8bb" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#ffe8bb" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <g stroke="#b8c4d5" stroke-opacity="0.16" stroke-width="1">
+    <path d="M0 56 H400"/><path d="M0 94 H400"/><path d="M0 132 H400"/><path d="M0 170 H400"/>
+    <path d="M0 208 H400"/><path d="M0 246 H400"/><path d="M0 284 H400"/><path d="M0 322 H400"/><path d="M0 356 H400"/>
+    <path d="M40 56 V356"/><path d="M104 56 V356"/><path d="M168 56 V356"/><path d="M232 56 V356"/>
+    <path d="M296 56 V356"/><path d="M360 56 V356"/>
+  </g>
+
+  <path d="M188 0 H212 L318 360 H82 Z" fill="url(#beam)"/>
+  <g opacity="0.75" stroke="#c8d7e8" stroke-width="0.8" stroke-opacity="0.18">
+    <path d="M64 24 L34 88"/><path d="M112 46 L70 132"/><path d="M328 28 L290 106"/>
+    <path d="M348 140 L308 230"/><path d="M30 210 L6 274"/>
+  </g>
+
+  <g fill="#050a11">
+    <circle cx="200" cy="286" r="13"/>
+    <path d="M176 360 C178 332 187 315 200 315 C213 315 222 332 224 360 Z"/>
+    <path d="M181 332 L149 313 M219 332 L251 313" fill="none" stroke="#050a11" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <g fill="#0a1017" fill-opacity="0.92">
+    <rect x="88" y="0" width="6" height="360"/><rect x="120" y="0" width="6" height="360"/>
+    <rect x="152" y="0" width="6" height="360"/><rect x="184" y="0" width="6" height="360"/>
+    <rect x="216" y="0" width="6" height="360"/><rect x="248" y="0" width="6" height="360"/>
+    <rect x="280" y="0" width="6" height="360"/><rect x="312" y="0" width="6" height="360"/>
+  </g>
+
+  <text x="32" y="36" fill="#e8c589" font-size="10" letter-spacing="3" font-family="'Segoe UI', sans-serif">CINEMA SELECTION</text>
+  <text x="368" y="36" text-anchor="end" fill="#b9c3d0" font-size="10" letter-spacing="2" font-family="'Segoe UI', sans-serif">1994</text>
+
+  <text x="32" y="448" fill="#f8efdf" font-size="46" font-weight="700" letter-spacing="2" font-family="'Noto Serif SC', 'Songti SC', 'SimSun', serif">肖申克的救赎</text>
+  <text x="34" y="477" fill="#e8c589" font-size="10" letter-spacing="2.2" font-family="Georgia, serif">THE SHAWSHANK REDEMPTION</text>
+  <text x="32" y="514" fill="#d4dbe6" font-size="15" letter-spacing="1">希望让人自由</text>
+  <line x1="32" y1="535" x2="368" y2="535" stroke="#ffffff" stroke-opacity="0.16"/>
+  <text x="32" y="560" fill="#98a5b8" font-size="11">导演 弗兰克·德拉邦特</text>
+  <text x="368" y="560" text-anchor="end" fill="#98a5b8" font-size="11">剧情 / 犯罪</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600" role="img" aria-label="星际穿越 主题海报">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#03050b"/>
+      <stop offset="0.6" stop-color="#0b1420"/>
+      <stop offset="1" stop-color="#16100b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f7a94f" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#b15b25" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#b15b25" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="void" cx="42%" cy="36%" r="68%">
+      <stop offset="0" stop-color="#020307"/>
+      <stop offset="1" stop-color="#000000"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <ellipse cx="200" cy="214" rx="198" ry="142" fill="url(#glow)"/>
+
+  <g fill="#f2eadc">
+    <circle cx="34" cy="74" r="1.2"/><circle cx="86" cy="140" r="0.8"/><circle cx="338" cy="82" r="1.1"/>
+    <circle cx="364" cy="188" r="0.8"/><circle cx="56" cy="312" r="0.9"/><circle cx="318" cy="316" r="1"/>
+    <circle cx="154" cy="54" r="0.7"/><circle cx="250" cy="58" r="0.8"/><circle cx="372" cy="302" r="0.6"/>
+  </g>
+
+  <ellipse cx="200" cy="212" rx="152" ry="36" fill="none" stroke="#f7a94f" stroke-opacity="0.3" stroke-width="16"/>
+  <ellipse cx="200" cy="212" rx="126" ry="24" fill="none" stroke="#ffd89a" stroke-opacity="0.68" stroke-width="2.5"/>
+  <circle cx="200" cy="212" r="72" fill="url(#void)"/>
+  <circle cx="200" cy="212" r="72" fill="none" stroke="#f8b25e" stroke-opacity="0.55" stroke-width="1.5"/>
+  <path d="M48 212 C94 256 306 256 352 212" fill="none" stroke="#ffbb63" stroke-opacity="0.86" stroke-width="8"/>
+  <path d="M60 220 C108 252 292 252 340 220" fill="none" stroke="#ffe3b0" stroke-opacity="0.5" stroke-width="1.5"/>
+
+  <g transform="translate(74 304) rotate(-16)" fill="none" stroke="#e9edf4" stroke-width="1.6" stroke-opacity="0.75">
+    <path d="M0 0 L34 -7 L46 0 L34 7 Z"/><path d="M16 -5 V5"/><path d="M0 0 L-11 0"/>
+  </g>
+  <g stroke="#a8b8cd" stroke-opacity="0.2" stroke-width="1" fill="none">
+    <path d="M0 348 H400"/><path d="M42 348 C80 334 122 340 160 348"/><path d="M240 348 C282 336 322 338 358 348"/>
+  </g>
+
+  <text x="32" y="36" fill="#f0c36a" font-size="10" letter-spacing="3" font-family="'Segoe UI', sans-serif">CINEMA SELECTION</text>
+  <text x="368" y="36" text-anchor="end" fill="#c7b998" font-size="10" letter-spacing="2" font-family="'Segoe UI', sans-serif">2014</text>
+
+  <text x="32" y="452" fill="#f8efdf" font-size="62" font-weight="700" letter-spacing="3" font-family="'Noto Serif SC', 'Songti SC', 'SimSun', serif">星际穿越</text>
+  <text x="34" y="482" fill="#e7c98f" font-size="14" letter-spacing="4.5" font-family="Georgia, serif">INTERSTELLAR</text>
+  <text x="32" y="517" fill="#d4dbe6" font-size="15" letter-spacing="1">爱是唯一可以穿越时空的力量</text>
+  <line x1="32" y1="538" x2="368" y2="538" stroke="#ffffff" stroke-opacity="0.16"/>
+  <text x="32" y="562" fill="#98a5b8" font-size="11">导演 克里斯托弗·诺兰</text>
+  <text x="368" y="562" text-anchor="end" fill="#98a5b8" font-size="11">科幻 / 冒险 / 剧情</text>
+</svg>

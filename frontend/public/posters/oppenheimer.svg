@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600" role="img" aria-label="奥本海默 主题海报">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#060504"/>
+      <stop offset="0.52" stop-color="#281208"/>
+      <stop offset="1" stop-color="#080604"/>
+    </linearGradient>
+    <radialGradient id="fire" cx="50%" cy="42%" r="55%">
+      <stop offset="0" stop-color="#ffc46b" stop-opacity="0.8"/>
+      <stop offset="0.35" stop-color="#f0642f" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#f0642f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cap" cx="42%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#ffd18b"/>
+      <stop offset="0.38" stop-color="#f07a3a"/>
+      <stop offset="0.82" stop-color="#8f2a15"/>
+      <stop offset="1" stop-color="#3b1209"/>
+    </radialGradient>
+    <linearGradient id="stem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0853f"/>
+      <stop offset="0.5" stop-color="#b3431f"/>
+      <stop offset="1" stop-color="#2e1008"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <circle cx="200" cy="175" r="180" fill="url(#fire)"/>
+
+  <g fill="#ffe9c4" opacity="0.7">
+    <circle cx="52" cy="76" r="1"/><circle cx="116" cy="52" r="0.8"/><circle cx="322" cy="72" r="1.1"/>
+    <circle cx="358" cy="120" r="0.7"/><circle cx="40" cy="152" r="0.8"/><circle cx="98" cy="220" r="0.6"/>
+  </g>
+
+  <g fill="#1a0b07" fill-opacity="0.8">
+    <circle cx="140" cy="150" r="36"/><circle cx="260" cy="148" r="38"/><circle cx="200" cy="122" r="34"/>
+  </g>
+  <g fill="url(#cap)">
+    <ellipse cx="200" cy="162" rx="78" ry="38" opacity="0.95"/>
+    <circle cx="156" cy="176" r="38" opacity="0.86"/>
+    <circle cx="244" cy="174" r="42" opacity="0.86"/>
+    <circle cx="200" cy="138" r="36" opacity="0.9"/>
+  </g>
+  <circle cx="194" cy="148" r="30" fill="#ffe2a6" fill-opacity="0.38"/>
+
+  <path d="M181 338 C184 292 187 246 191 200 L209 200 C213 246 216 292 219 338 Z" fill="url(#stem)"/>
+  <circle cx="200" cy="197" r="17" fill="#ffcf8a" fill-opacity="0.6"/>
+  <g fill="#1c0b07" fill-opacity="0.45">
+    <ellipse cx="158" cy="256" rx="48" ry="12"/><ellipse cx="242" cy="282" rx="52" ry="12"/>
+  </g>
+
+  <path d="M0 360 L62 344 L121 352 L185 336 L243 349 L310 339 L365 351 L400 345 V385 H0 Z" fill="#070503"/>
+  <g fill="#050403">
+    <path d="M46 360 L50 324 L54 360 Z"/><path d="M347 360 L351 327 L355 360 Z"/>
+  </g>
+
+  <text x="32" y="36" fill="#f0b76a" font-size="10" letter-spacing="3" font-family="'Segoe UI', sans-serif">CINEMA SELECTION</text>
+  <text x="368" y="36" text-anchor="end" fill="#c7a27b" font-size="10" letter-spacing="2" font-family="'Segoe UI', sans-serif">2023</text>
+
+  <text x="32" y="452" fill="#f8efdf" font-size="62" font-weight="700" letter-spacing="3" font-family="'Noto Serif SC', 'Songti SC', 'SimSun', serif">奥本海默</text>
+  <text x="34" y="482" fill="#e7b878" font-size="14" letter-spacing="5" font-family="Georgia, serif">OPPENHEIMER</text>
+  <text x="32" y="517" fill="#e0d2bd" font-size="15" letter-spacing="1">世界从此改变</text>
+  <line x1="32" y1="538" x2="368" y2="538" stroke="#ffffff" stroke-opacity="0.16"/>
+  <text x="32" y="562" fill="#ad9b86" font-size="11">导演 克里斯托弗·诺兰</text>
+  <text x="368" y="562" text-anchor="end" fill="#ad9b86" font-size="11">剧情 / 传记 / 历史</text>
+</svg>

@@ -4,13 +4,28 @@ server:
 spring:
   application:
     name: movie-ticket-backend
+  config:
+    # 本地开发连接信息放在 backend/.env（已被 .gitignore 忽略），不会提交到 Git。
+    import: "optional:file:./.env[.properties]"
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:movie_ticket}?useUnicode=true&characterEncoding=UTF-8&sslMode=DISABLED&allowPublicKeyRetrieval=true&connectionTimeZone=Asia/Shanghai
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    encoding: UTF-8
+    baseline-on-migrate: false
+    validate-on-migrate: true
   autoconfigure:
-    # 第一阶段不连接数据库：保留依赖，但关闭数据源、JPA 与 Flyway 自动配置。
-    # 进入数据库阶段后删除以下四项，并补充数据源与 Flyway 配置。
+    # 登录鉴权尚未接入，关闭默认内存用户，避免生成无用的随机密码。
     exclude:
-      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
-      - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
-      - org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration
-      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
-      # 第一阶段尚未接入登录，关闭默认内存用户，避免生成无用的随机密码。
       - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration

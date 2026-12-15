@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600" role="img" aria-label="热辣滚烫 主题海报">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#1a0709"/>
+      <stop offset="0.5" stop-color="#5d1414"/>
+      <stop offset="1" stop-color="#c26725"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#ffb24a" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffb24a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <circle cx="200" cy="222" r="175" fill="url(#spot)"/>
+
+  <g stroke="#f0c36a" stroke-opacity="0.38" stroke-width="2">
+    <line x1="0" y1="118" x2="400" y2="100"/>
+    <line x1="0" y1="178" x2="400" y2="154"/>
+    <line x1="0" y1="238" x2="400" y2="208"/>
+  </g>
+  <g fill="#2a0809">
+    <rect x="26" y="76" width="14" height="292" rx="5"/>
+    <rect x="360" y="58" width="14" height="292" rx="5"/>
+  </g>
+  <g fill="#f0c36a" fill-opacity="0.55">
+    <rect x="26" y="76" width="14" height="6" rx="3"/><rect x="360" y="58" width="14" height="6" rx="3"/>
+  </g>
+
+  <g fill="none" stroke="#f0c36a" stroke-opacity="0.18" stroke-width="20" stroke-linecap="round">
+    <path d="M180 238 C160 218 148 196 155 164"/>
+    <path d="M220 238 C240 218 252 196 245 164"/>
+  </g>
+  <g fill="#1a080a">
+    <circle cx="200" cy="178" r="25"/>
+    <path d="M177 362 C176 316 170 268 170 237 C173 220 184 212 200 212 C216 212 227 220 230 237 C230 268 224 316 223 362 Z"/>
+    <path d="M180 238 C160 218 148 196 155 164" fill="none" stroke="#1a080a" stroke-width="21" stroke-linecap="round"/>
+    <path d="M220 238 C240 218 252 196 245 164" fill="none" stroke="#1a080a" stroke-width="21" stroke-linecap="round"/>
+    <circle cx="153" cy="153" r="17"/>
+    <circle cx="247" cy="153" r="17"/>
+  </g>
+  <g fill="none" stroke="#ffd591" stroke-opacity="0.3" stroke-width="2">
+    <circle cx="200" cy="178" r="25"/><path d="M177 362 C176 316 170 268 170 237 C173 220 184 212 200 212 C216 212 227 220 230 237 C230 268 224 316 223 362"/>
+  </g>
+
+  <g stroke="#ffe0a3" stroke-opacity="0.2" stroke-width="2">
+    <path d="M22 338 L108 312"/><path d="M292 314 L382 338"/>
+  </g>
+
+  <text x="32" y="36" fill="#f0c36a" font-size="10" letter-spacing="3" font-family="'Segoe UI', sans-serif">CINEMA SELECTION</text>
+  <text x="368" y="36" text-anchor="end" fill="#e4c7a2" font-size="10" letter-spacing="2" font-family="'Segoe UI', sans-serif">2024</text>
+
+  <text x="32" y="452" fill="#fff0d6" font-size="62" font-weight="700" letter-spacing="3" font-family="'Noto Serif SC', 'Songti SC', 'SimSun', serif">热辣滚烫</text>
+  <text x="34" y="482" fill="#ffe0a3" font-size="16" letter-spacing="6" font-family="Georgia, serif">YOLO</text>
+  <text x="32" y="517" fill="#f8e3c6" font-size="15" letter-spacing="1">为自己，赢一次</text>
+  <line x1="32" y1="538" x2="368" y2="538" stroke="#ffffff" stroke-opacity="0.18"/>
+  <text x="32" y="562" fill="#e1c7ac" font-size="11">导演 贾玲</text>
+  <text x="368" y="562" text-anchor="end" fill="#e1c7ac" font-size="11">剧情 / 喜剧</text>
+</svg>
