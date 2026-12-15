@@ -1,6 +1,6 @@
 # 电影票务管理系统
 
-一个前后端分离的电影票务管理系统课程项目。当前已完成**第三阶段：注册登录、JWT 与角色权限**：可以注册账号、使用默认账号登录、查看当前登录用户，并在受路由守卫保护的首页中体验登录会话；电影、排片、选座和订单业务将在后续阶段实现。
+一个前后端分离的电影票务管理系统课程项目。当前已完成**第四阶段：电影、影厅、场次管理与搜索分页**：登录后可在电影广场搜索、筛选和分页浏览电影，查看电影详情与未来场次；管理员可维护电影、影厅和场次。选座、下单与支付将在后续阶段实现。
 
 ## 技术栈
 
@@ -23,8 +23,11 @@
 │       │   ├── auth/                     # 注册、登录、当前用户
 │       │   ├── security/                 # JWT、UserDetails、401/403 处理
 │       │   ├── user/                     # User 实体与仓储
-│       │   ├── admin/                    # 管理员预留接口
-│       │   ├── common/                   # 统一响应与异常处理
+│       │   ├── movie/                    # 电影实体、查询分页、详情与管理接口
+│       │   ├── hall/                     # 影厅实体与管理接口
+│       │   ├── showtime/                 # 场次实体、排片管理与时间冲突校验
+│       │   ├── admin/                    # 管理员 ping 预留接口
+│       │   ├── common/                   # 统一响应、分页与异常处理
 │       │   ├── config/                   # Spring Security 配置
 │       │   └── health/
 │       ├── main/resources/application.yml
@@ -33,13 +36,14 @@
 ├── frontend/                             # Vue 3 前端（5173）
 │   ├── public/posters/                   # 种子数据使用的本地海报
 │   ├── src/
-│   │   ├── api/                          # Axios 与 auth 接口封装
+│   │   ├── api/                          # Axios、auth、电影与管理员接口封装
+│   │   ├── components/                   # 海报及海报失败占位组件
 │   │   ├── layouts/                      # AuthLayout、MainLayout
 │   │   ├── router/                       # 路由与登录守卫
 │   │   ├── stores/                       # auth、health 状态
-│   │   ├── styles/                       # 全局与认证页样式
-│   │   ├── utils/                        # 会话存储、401 事件桥、错误提示
-│   │   └── views/                        # LoginView、RegisterView、HomeView
+│   │   ├── styles/                       # 全局、认证页与管理页样式
+│   │   ├── utils/                        # 会话存储、401 事件桥、错误提示、日期与响应处理
+│   │   └── views/                        # 登录注册、电影广场、电影详情、管理员页面
 │   ├── index.html
 │   ├── package.json
 │   └── vite.config.js
@@ -48,7 +52,8 @@
 │   └── verify_seed.sql
 ├── docs/
 │   ├── AUTH.md                           # 认证接口、权限矩阵与验证说明
-│   └── DATABASE.md                       # 表结构、约束与验证说明
+│   ├── DATABASE.md                       # 表结构、约束与验证说明
+│   └── MOVIES.md                         # 电影、影厅、场次接口、分页与校验说明
 ├── .gitignore
 ├── README.md
 └── RULES.md
@@ -143,13 +148,17 @@ npm install
 npm run dev
 ```
 
-浏览器打开 `http://localhost:5173`。未登录时会被路由守卫引导到 `/login`；登录成功后进入受保护的首页 `/`。
+浏览器打开 `http://localhost:5173`。未登录时会被路由守卫引导到 `/login`；登录成功后进入受保护的电影广场 `/`。
 
 前端页面：
 
 - `/login`：登录页
 - `/register`：注册页
-- `/`：登录后的首页（顶部显示昵称、账号、角色与退出登录）
+- `/`：电影广场，支持片名搜索、类型筛选、状态筛选、重置与分页（顶部显示昵称、账号、角色与退出登录）
+- `/movies/:id`：电影详情与未来场次列表，选座入口为后续阶段预留
+- `/admin/movies`：管理员电影管理（仅 ADMIN 可见）
+- `/admin/halls`：管理员影厅管理（仅 ADMIN 可见）
+- `/admin/showtimes`：管理员场次管理（仅 ADMIN 可见）
 
 ## 账号认证与权限
 
@@ -175,6 +184,13 @@ npm run dev
 | POST | `/api/auth/register` | 公开 | 账号、昵称、密码、确认密码注册，默认角色 USER |
 | POST | `/api/auth/login` | 公开 | 校验账号密码，签发 JWT 并返回用户信息 |
 | GET | `/api/auth/me` | 登录 | 获取当前登录用户 |
+| GET | `/api/movies` | 登录 | 电影分页列表，支持片名关键字、类型、上映状态筛选 |
+| GET | `/api/movies/genres` | 登录 | 获取电影类型筛选项 |
+| GET | `/api/movies/{id}` | 登录 | 电影详情与未来场次列表 |
+| GET | `/api/admin/movies` | ADMIN | 管理员电影分页列表 |
+| POST / PUT / PATCH | `/api/admin/movies`、`/api/admin/movies/{id}`、`/api/admin/movies/{id}/status` | ADMIN | 新增、编辑电影与切换上映状态 |
+| GET / POST / PUT | `/api/admin/halls`、`/api/admin/halls/{id}` | ADMIN | 影厅分页列表、新增、编辑 |
+| GET / POST / PUT / DELETE | `/api/admin/showtimes`、`/api/admin/showtimes/{id}` | ADMIN | 场次分页列表、新增、编辑、删除 |
 | GET | `/api/admin/ping` | ADMIN | 管理员角色预留验证接口 |
 | GET | `/api/health` | 公开 | 健康检查 |
 
@@ -221,6 +237,16 @@ Invoke-RestMethod -Uri 'http://localhost:8080/api/auth/me' `
 
 登录失败、权限不足、异常处理与 401/403 响应的详细验证见 [docs/AUTH.md](./docs/AUTH.md)。数据库种子数据验证仍可使用只读脚本 [sql/verify_seed.sql](./sql/verify_seed.sql)，说明见 [docs/DATABASE.md](./docs/DATABASE.md)。
 
+### 3. 电影业务与管理员页面验证
+
+启动前后端后：
+
+1. 用 `2024001 / Test@1234` 登录，首页应进入电影广场：8 部电影每页展示 6 部，可搜索片名、按类型与状态筛选、重置筛选和翻页；
+2. 点击电影卡片进入详情页，应显示导演、主演、类型、时长、评分、简介和未来场次；点击“选择场次”应提示选座功能将在下一阶段开放；
+3. 普通用户顶部导航不显示管理员入口，直接访问 `/admin/movies` 会被路由守卫送回电影广场；
+4. 用 `admin01 / Test@1234` 登录，顶部应出现电影管理、影厅管理和场次管理，可完成电影新增/编辑/状态切换、影厅新增/编辑、场次新增/编辑/删除，以及列表分页、表单校验和失败提示；
+5. 管理员接口的 401/403、筛选分页、场次时间冲突和参数校验说明见 [docs/MOVIES.md](./docs/MOVIES.md)。
+
 ## 当前阶段范围
 
 - [x] 建立 `backend/`、`frontend/`、`sql/`、`docs/` 目录
@@ -238,7 +264,12 @@ Invoke-RestMethod -Uri 'http://localhost:8080/api/auth/me' `
 - [x] 管理员接口角色权限预留
 - [x] 前端登录页、注册页、主布局、退出登录
 - [x] Axios 自动携带 Bearer Token、401 清理会话并跳转、路由守卫
-- [ ] 影片、影院、排片、选座、订单等业务页面（后续阶段）
+- [x] 电影、影厅、场次实体、查询分页与统一分页响应
+- [x] 电影广场：片名搜索、类型筛选、状态筛选、重置与真实分页
+- [x] 电影详情页：影片信息、未来场次展示与选座入口占位
+- [x] 管理员电影、影厅、场次管理页面：表单校验、状态切换、分页与删除确认
+- [x] 管理员路由守卫与接口权限；普通用户仅可读电影和场次
+- [ ] 选座、下单、支付与订单管理（后续阶段）
 - [ ] 通过 `http://localhost:8080` 统一托管前端（后续集成阶段）
 
 ## 服务地址与接口约定

@@ -1,12 +1,13 @@
 <script setup>
 import { computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Film, SwitchButton } from '@element-plus/icons-vue'
 
 import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 
 const nickname = computed(() => authStore.user?.nickname || '影迷')
@@ -14,6 +15,40 @@ const username = computed(() => authStore.user?.username || '')
 const avatarLetter = computed(() => Array.from(nickname.value)[0]?.toUpperCase() || '影')
 const roleLabel = computed(() => authStore.roleLabel)
 const isAdmin = computed(() => authStore.isAdmin)
+
+const navItems = computed(() => {
+  const items = [
+    {
+      name: 'home',
+      label: '电影广场',
+      to: { name: 'home' },
+      active: route.name === 'home' || route.name === 'movie-detail',
+    },
+  ]
+  if (isAdmin.value) {
+    items.push(
+      {
+        name: 'admin-movies',
+        label: '电影管理',
+        to: { name: 'admin-movies' },
+        active: route.name === 'admin-movies',
+      },
+      {
+        name: 'admin-halls',
+        label: '影厅管理',
+        to: { name: 'admin-halls' },
+        active: route.name === 'admin-halls',
+      },
+      {
+        name: 'admin-showtimes',
+        label: '场次管理',
+        to: { name: 'admin-showtimes' },
+        active: route.name === 'admin-showtimes',
+      },
+    )
+  }
+  return items
+})
 
 onMounted(async () => {
   if (!authStore.token) {
@@ -48,7 +83,15 @@ async function handleLogout() {
         </router-link>
 
         <nav class="app-nav" aria-label="主导航">
-          <router-link class="app-nav__link" :to="{ name: 'home' }">首页</router-link>
+          <router-link
+            v-for="item in navItems"
+            :key="item.name"
+            class="app-nav__link"
+            :class="{ 'is-active': item.active }"
+            :to="item.to"
+          >
+            {{ item.label }}
+          </router-link>
         </nav>
 
         <div class="app-user">
@@ -145,6 +188,7 @@ async function handleLogout() {
 
 .app-nav {
   display: flex;
+  gap: 22px;
   align-items: center;
   padding-left: 22px;
   border-left: 1px solid rgba(255, 255, 255, 0.09);
@@ -156,15 +200,16 @@ async function handleLogout() {
   font-size: 13px;
   font-weight: 600;
   color: #d9d2c6;
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
 
 .app-nav__link:hover,
-.app-nav__link.router-link-active {
+.app-nav__link.is-active {
   color: var(--gold);
 }
 
-.app-nav__link.router-link-active::after {
+.app-nav__link.is-active::after {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -262,11 +307,21 @@ async function handleLogout() {
     display: none;
   }
 
+  .app-brand {
+    order: 1;
+  }
+
   .app-nav {
-    display: none;
+    order: 3;
+    width: 100%;
+    padding: 10px 0 0;
+    overflow-x: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    border-left: none;
   }
 
   .app-user {
+    order: 2;
     width: 100%;
     padding-top: 10px;
     margin-left: 0;

@@ -26,6 +26,30 @@ const routes = [
         component: () => import('@/views/HomeView.vue'),
         meta: { title: '首页 · 电影票务管理系统' },
       },
+      {
+        path: 'movies/:id',
+        name: 'movie-detail',
+        component: () => import('@/views/MovieDetailView.vue'),
+        meta: { title: '电影详情 · 电影票务管理系统' },
+      },
+      {
+        path: 'admin/movies',
+        name: 'admin-movies',
+        component: () => import('@/views/AdminMoviesView.vue'),
+        meta: { title: '电影管理 · 电影票务管理系统', requiresAdmin: true },
+      },
+      {
+        path: 'admin/halls',
+        name: 'admin-halls',
+        component: () => import('@/views/AdminHallsView.vue'),
+        meta: { title: '影厅管理 · 电影票务管理系统', requiresAdmin: true },
+      },
+      {
+        path: 'admin/showtimes',
+        name: 'admin-showtimes',
+        component: () => import('@/views/AdminShowtimesView.vue'),
+        meta: { title: '场次管理 · 电影票务管理系统', requiresAdmin: true },
+      },
     ],
   },
   {
@@ -51,6 +75,10 @@ router.beforeEach((to) => {
   }
 
   if (to.meta.guestOnly && authStore.isAuthenticated) {
+    return { name: 'home' }
+  }
+
+  if (to.meta.requiresAdmin && !authStore.isAdmin) {
     return { name: 'home' }
   }
 

@@ -1,415 +1,353 @@
 <script setup>
-import { computed, onMounted } from 'vue'
-import { storeToRefs } from 'pinia'
-import {
-  ArrowRight,
-  CircleCheckFilled,
-  CircleCloseFilled,
-  Connection,
-  CreditCard,
-  Film,
-  Key,
-  Loading,
-  Lock,
-  Monitor,
-  Refresh,
-  Tickets,
-  User,
-} from '@element-plus/icons-vue'
+import { onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElInput, ElOption, ElPagination, ElSelect } from 'element-plus'
+import { ArrowRight, Clock, Film, Refresh, Search } from '@element-plus/icons-vue'
 
-import { useAuthStore } from '@/stores/auth'
-import { useHealthStore } from '@/stores/health'
+import PosterImage from '@/components/PosterImage.vue'
+import { fetchMovieGenres, fetchMovies } from '@/api/movies'
+import { resolveErrorMessage } from '@/utils/error'
+import { formatDuration, movieStatusClass } from '@/utils/format'
+import { unwrapData } from '@/utils/response'
 
-const authStore = useAuthStore()
-const healthStore = useHealthStore()
-const { status, code, message, checkedAt } = storeToRefs(healthStore)
-const { user } = storeToRefs(authStore)
+const PAGE_SIZE = 6
+const statusOptions = ['热映', '即将上映', '已下架']
 
-const nickname = computed(() => user.value?.nickname || '影迷')
-const roleLabel = computed(() => (user.value?.role === 'ADMIN' ? '管理员' : '普通用户'))
-const isChecking = computed(() => status.value === 'loading')
-const isOnline = computed(() => status.value === 'online')
+const route = useRoute()
+const router = useRouter()
 
-const statusIcon = computed(() => {
-  if (status.value === 'online') return CircleCheckFilled
-  if (status.value === 'offline') return CircleCloseFilled
-  if (status.value === 'loading') return Loading
-  return Connection
+const filters = reactive({
+  keyword: '',
+  genre: '',
+  status: '',
 })
+const genres = ref([])
+const movies = ref([])
+const total = ref(0)
+const page = ref(1)
+const loading = ref(true)
+const errorMessage = ref('')
 
-const checkedAtText = computed(() => {
-  if (!checkedAt.value) return '尚未检测'
-  return checkedAt.value.toLocaleTimeString('zh-CN', { hour12: false })
-})
+let requestSequence = 0
 
-const healthSummary = computed(() => {
-  if (status.value === 'loading') return '正在请求 /api/health'
-  if (message.value) return message.value
-  return status.value === 'idle' ? '等待发起健康检查' : '未获取到响应信息'
-})
-
-const readyItems = [
-  {
-    icon: User,
-    title: '账号注册与登录',
-    description: '支持账号注册、BCrypt 密码加密与登录校验，重复账号会被拦截。',
-  },
-  {
-    icon: Lock,
-    title: 'JWT 无状态会话',
-    description: '登录后签发 JWT，请求自动携带 Bearer Token，受保护接口校验登录状态。',
-  },
-  {
-    icon: Key,
-    title: '角色与权限基础',
-    description: '区分 USER 与 ADMIN 角色，管理员接口已预留角色权限控制。',
-  },
-]
-
-const roadmapItems = [
-  {
-    icon: Film,
-    title: '影片与影院',
-    description: '维护影片资料、影院信息与每日排片，让每一部好电影准时开场。',
-  },
-  {
-    icon: Tickets,
-    title: '在线选座',
-    description: '可视化座位图、实时锁座与订单确认，选中心仪的位置。',
-  },
-  {
-    icon: CreditCard,
-    title: '订单与票券',
-    description: '下单、支付、出票与核验的完整流程，订单状态清晰可追踪。',
-  },
-]
-
-function scrollToStatus() {
-  document.querySelector('#system-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+function readQuery() {
+  filters.keyword = typeof route.query.keyword === 'string' ? route.query.keyword.trim() : ''
+  filters.genre = typeof route.query.genre === 'string' ? route.query.genre : ''
+  filters.status =
+    typeof route.query.status === 'string' && statusOptions.includes(route.query.status)
+      ? route.query.status
+      : ''
+  const queryPage = Number(route.query.page)
+  page.value = Number.isInteger(queryPage) && queryPage > 0 ? queryPage : 1
 }
 
-onMounted(() => {
-  healthStore.check()
-})
+function buildQuery() {
+  const query = {}
+  const keyword = filters.keyword.trim()
+  if (keyword) query.keyword = keyword
+  if (filters.genre) query.genre = filters.genre
+  if (filters.status) query.status = filters.status
+  if (page.value > 1) query.page = String(page.value)
+  return query
+}
+
+function normalizeQuery(query) {
+  return Object.entries(query)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : String(value)])
+    .sort(([left], [right]) => left.localeCompare(right))
+}
+
+function sameQuery(left, right) {
+  return JSON.stringify(normalizeQuery(left)) === JSON.stringify(normalizeQuery(right))
+}
+
+async function loadMovies() {
+  const sequence = ++requestSequence
+  loading.value = true
+  errorMessage.value = ''
+
+  try {
+    const params = {
+      page: page.value,
+      pageSize: PAGE_SIZE,
+    }
+    if (filters.keyword) params.keyword = filters.keyword
+    if (filters.genre) params.genre = filters.genre
+    if (filters.status) params.status = filters.status
+
+    const data = unwrapData(await fetchMovies(params), '电影列表加载失败')
+    if (sequence !== requestSequence) {
+      return
+    }
+
+    movies.value = data.items || []
+    total.value = data.total || 0
+
+    if (data.totalPages > 0 && page.value > data.totalPages) {
+      const nextQuery = buildQuery()
+      delete nextQuery.page
+      if (data.totalPages > 1) {
+        nextQuery.page = String(data.totalPages)
+      }
+      await router.replace({ name: 'home', query: nextQuery })
+    }
+  } catch (error) {
+    if (sequence !== requestSequence) {
+      return
+    }
+    movies.value = []
+    total.value = 0
+    errorMessage.value = resolveErrorMessage(error, '电影列表加载失败')
+  } finally {
+    if (sequence === requestSequence) {
+      loading.value = false
+    }
+  }
+}
+
+async function loadGenres() {
+  try {
+    const data = unwrapData(await fetchMovieGenres(), '类型加载失败')
+    genres.value = Array.isArray(data) ? data : []
+  } catch {
+    genres.value = []
+  }
+}
+
+function applyFilters() {
+  const target = {}
+  const keyword = filters.keyword.trim()
+  if (keyword) target.keyword = keyword
+  if (filters.genre) target.genre = filters.genre
+  if (filters.status) target.status = filters.status
+
+  filters.keyword = keyword
+  if (sameQuery(route.query, target)) {
+    loadMovies()
+    return
+  }
+  router.replace({ name: 'home', query: target })
+}
+
+function handleKeywordClear() {
+  filters.keyword = ''
+  applyFilters()
+}
+
+function handleReset() {
+  filters.keyword = ''
+  filters.genre = ''
+  filters.status = ''
+  page.value = 1
+  if (Object.keys(route.query).length === 0) {
+    loadMovies()
+    return
+  }
+  router.replace({ name: 'home', query: {} })
+}
+
+function handlePageChange(nextPage) {
+  const nextQuery = { ...route.query }
+  delete nextQuery.page
+  if (nextPage > 1) {
+    nextQuery.page = String(nextPage)
+  }
+  router.replace({ name: 'home', query: nextQuery })
+}
+
+watch(
+  () => route.query,
+  () => {
+    readQuery()
+    loadMovies()
+  },
+  { immediate: true },
+)
+
+onMounted(loadGenres)
 </script>
 
 <template>
-  <div class="home-page">
-    <div class="backdrop backdrop--one" aria-hidden="true"></div>
-    <div class="backdrop backdrop--two" aria-hidden="true"></div>
-
-    <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero__copy">
-          <p class="eyebrow"><span></span> WELCOME BACK</p>
-          <h1 id="hero-title">灯光已就位，<br /><em>好戏即将开场。</em></h1>
-          <p class="hero__lead">
-            你好，{{ nickname }}。你已以「{{ roleLabel }}」身份登录。账号认证与权限基础已经就绪，系统已为你的观影旅程做好准备。
+  <div class="plaza-page">
+    <div class="plaza-content">
+      <header class="plaza-header">
+        <div>
+          <p class="eyebrow"><span></span> NOW SHOWING</p>
+          <h1>电影广场</h1>
+          <p class="plaza-subtitle">
+            发现好电影，查看未来场次，准备开启下一场光影之旅。
           </p>
-          <div class="hero__actions">
-            <el-button
-              class="gold-button"
-              type="primary"
-              size="large"
-              :icon="ArrowRight"
-              @click="scrollToStatus"
-            >
-              查看系统状态
-            </el-button>
-            <el-button class="ghost-button" size="large" :icon="Tickets" disabled>
-              在线选座 · 即将开放
-            </el-button>
-          </div>
-          <ul class="hero__points" aria-label="项目特点">
-            <li>
-              <el-icon><CircleCheckFilled /></el-icon>
-              已安全登录
-            </li>
-            <li>
-              <el-icon><CircleCheckFilled /></el-icon>
-              JWT 会话保护
-            </li>
-            <li>
-              <el-icon><CircleCheckFilled /></el-icon>
-              角色权限就绪
-            </li>
-          </ul>
+        </div>
+        <div class="plaza-total" aria-live="polite">
+          <strong>{{ total }}</strong>
+          <span>部影片</span>
+        </div>
+      </header>
+
+      <section class="plaza-filters" aria-label="电影搜索与筛选">
+        <div class="filter-field filter-field--keyword">
+          <span class="filter-label">片名搜索</span>
+          <el-input
+            v-model="filters.keyword"
+            :prefix-icon="Search"
+            placeholder="输入片名关键字"
+            clearable
+            maxlength="100"
+            size="large"
+            @keyup.enter="applyFilters"
+            @clear="handleKeywordClear"
+          />
         </div>
 
-        <div class="hero__visual" aria-hidden="true">
-          <div class="ticket-art">
-            <div class="ticket-art__glow"></div>
-            <div class="ticket-art__head">
-              <span>NOW SHOWING</span>
-              <span>NO. 001</span>
-            </div>
-            <p class="ticket-art__kicker">A FILM BY YOU</p>
-            <h2>光影之间</h2>
-            <p class="ticket-art__sub">ONE SEAT · ONE STORY</p>
+        <div class="filter-field">
+          <span class="filter-label">影片类型</span>
+          <el-select
+            v-model="filters.genre"
+            placeholder="全部类型"
+            size="large"
+            @change="applyFilters"
+          >
+            <el-option label="全部类型" value="" />
+            <el-option v-for="item in genres" :key="item" :label="item" :value="item" />
+          </el-select>
+        </div>
 
-            <div class="cinema-screen"><span></span></div>
-            <div class="seat-grid">
-              <span
-                v-for="seat in 36"
-                :key="seat"
-                :class="{ 'is-picked': seat === 11 || seat === 19 || seat === 26 }"
-              ></span>
-            </div>
+        <div class="filter-field">
+          <span class="filter-label">上映状态</span>
+          <el-select
+            v-model="filters.status"
+            placeholder="全部状态"
+            size="large"
+            @change="applyFilters"
+          >
+            <el-option label="全部状态" value="" />
+            <el-option v-for="item in statusOptions" :key="item" :label="item" :value="item" />
+          </el-select>
+        </div>
 
-            <div class="ticket-art__tear">
-              <i></i>
-              <span>ADMIT ONE</span>
-              <i></i>
-            </div>
-
-            <div class="ticket-art__foot">
-              <div>
-                <small>SCREEN</small>
-                <strong>03 厅 · 19:30</strong>
-              </div>
-              <div class="barcode">
-                <i v-for="bar in 18" :key="bar"></i>
-              </div>
-            </div>
-          </div>
+        <div class="filter-actions">
+          <el-button type="primary" size="large" :icon="Search" @click="applyFilters">
+            搜索
+          </el-button>
+          <el-button size="large" :icon="Refresh" @click="handleReset">重置</el-button>
         </div>
       </section>
 
-      <section id="system-status" class="status-section" aria-labelledby="status-title">
-        <div class="section-heading section-heading--compact">
-          <div>
-            <p class="eyebrow"><span></span> SYSTEM CHECK</p>
-            <h2 id="status-title">系统状态，一目了然</h2>
-          </div>
-          <p>
-            首页通过 Axios 请求 <code>/api/health</code>，在开发环境由 Vite
-            代理到后端 8080 端口。
-          </p>
-        </div>
+      <div v-if="loading" class="plaza-state" role="status">
+        <span class="plaza-spinner"></span>
+        <p>正在加载影片…</p>
+      </div>
 
-        <div class="status-layout">
-          <article class="health-card">
-            <div class="health-card__top">
-              <div class="health-card__title">
-                <span class="icon-tile">
-                  <el-icon><Connection /></el-icon>
-                </span>
-                <div>
-                  <small>BACKEND HEALTH</small>
-                  <h3>后端健康检查</h3>
-                </div>
-              </div>
-              <code>GET /api/health</code>
-            </div>
+      <div v-else-if="errorMessage" class="plaza-state plaza-state--error" role="alert">
+        <p>{{ errorMessage }}</p>
+        <el-button type="primary" @click="loadMovies">重新加载</el-button>
+      </div>
 
-            <div class="health-indicator" role="status" aria-live="polite">
-              <span class="health-indicator__icon" :class="`is-${status}`">
-                <el-icon :size="30"><component :is="statusIcon" /></el-icon>
+      <div v-else-if="!movies.length" class="plaza-state">
+        <el-icon :size="32"><Film /></el-icon>
+        <p>没有找到符合条件的电影，换个关键词或筛选条件试试。</p>
+        <el-button @click="handleReset">清空筛选</el-button>
+      </div>
+
+      <template v-else>
+        <div class="movie-grid">
+          <router-link
+            v-for="movie in movies"
+            :key="movie.id"
+            class="movie-card"
+            :to="{ name: 'movie-detail', params: { id: movie.id } }"
+          >
+            <div class="movie-card__poster">
+              <PosterImage :src="movie.posterUrl" :alt="`${movie.title} 海报`" :title="movie.title" />
+              <span class="movie-status movie-card__status" :class="movieStatusClass(movie.status)">
+                {{ movie.status }}
               </span>
-              <div>
-                <strong>
-                  {{
-                    isChecking
-                      ? '正在连接后端服务…'
-                      : isOnline
-                        ? '后端服务运行正常'
-                        : status === 'offline'
-                          ? '暂时无法连接后端服务'
-                          : '等待检测'
-                  }}
-                </strong>
-                <p>{{ healthSummary }}</p>
-              </div>
-            </div>
-
-            <dl class="health-meta">
-              <div>
-                <dt>响应 code</dt>
-                <dd>{{ code === null ? '—' : code }}</dd>
-              </div>
-              <div>
-                <dt>响应 message</dt>
-                <dd>{{ message || '—' }}</dd>
-              </div>
-              <div>
-                <dt>最近检测</dt>
-                <dd>{{ checkedAtText }}</dd>
-              </div>
-            </dl>
-
-            <div class="health-card__actions">
-              <el-button
-                :icon="Refresh"
-                :loading="isChecking"
-                :disabled="isChecking"
-                @click="healthStore.check()"
-              >
-                重新检测
-              </el-button>
-              <span>请先启动后端服务（<code>mvn spring-boot:run</code>）</span>
-            </div>
-          </article>
-
-          <aside class="endpoint-card" aria-label="服务地址">
-            <p class="eyebrow">ENDPOINTS</p>
-            <h3>服务地址与范围</h3>
-            <ul>
-              <li>
-                <span class="endpoint-card__icon">
-                  <el-icon><Monitor /></el-icon>
-                </span>
-                <div>
-                  <small>后端 API</small>
-                  <a href="http://localhost:8080/api/health" target="_blank" rel="noreferrer">
-                    http://localhost:8080
-                  </a>
-                </div>
-              </li>
-              <li>
-                <span class="endpoint-card__icon">
-                  <el-icon><Film /></el-icon>
-                </span>
-                <div>
-                  <small>前端开发服务器</small>
-                  <a href="http://localhost:5173" target="_blank" rel="noreferrer">
-                    http://localhost:5173
-                  </a>
-                </div>
-              </li>
-              <li>
-                <span class="endpoint-card__icon">
-                  <el-icon><Lock /></el-icon>
-                </span>
-                <div>
-                  <small>当前开放范围</small>
-                  <span>账号认证 + 健康检查</span>
-                </div>
-              </li>
-            </ul>
-            <p class="endpoint-card__note">
-              电影、排片、选座与订单等业务将在后续阶段接入。
-            </p>
-          </aside>
-        </div>
-      </section>
-
-      <section class="foundation-section" aria-labelledby="foundation-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> WHAT'S READY</p>
-            <h2 id="foundation-title">账号认证已就位，好戏待开场</h2>
-          </div>
-          <p>
-            第三阶段完成了账号注册登录、JWT 会话与角色权限基础；电影与选座等业务功能暂未实现。
-          </p>
-        </div>
-
-        <div class="ready-grid">
-          <article v-for="(item, index) in readyItems" :key="item.title" class="ready-card">
-            <div class="ready-card__top">
-              <span class="icon-tile">
-                <el-icon><component :is="item.icon" /></el-icon>
+              <span class="movie-card__rating">
+                <span aria-hidden="true">★</span>
+                {{ Number(movie.rating).toFixed(1) }}
               </span>
-              <span class="ready-card__index">0{{ index + 1 }}</span>
             </div>
-            <h3>{{ item.title }}</h3>
-            <p>{{ item.description }}</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="roadmap-section" aria-labelledby="roadmap-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> NEXT ACT</p>
-            <h2 id="roadmap-title">下一幕，值得期待</h2>
-          </div>
-          <p>以下为后续阶段的规划方向，当前版本尚未实现对应业务功能。</p>
-        </div>
-
-        <div class="roadmap-grid">
-          <article v-for="item in roadmapItems" :key="item.title" class="roadmap-card">
-            <span class="roadmap-card__icon">
-              <el-icon><component :is="item.icon" /></el-icon>
-            </span>
-            <div>
-              <span class="soon-label">即将开放</span>
-              <h3>{{ item.title }}</h3>
-              <p>{{ item.description }}</p>
+            <div class="movie-card__body">
+              <h2>{{ movie.title }}</h2>
+              <p class="movie-card__genre">{{ movie.genre }}</p>
+              <div class="movie-card__meta">
+                <span>
+                  <el-icon><Clock /></el-icon>
+                  {{ formatDuration(movie.durationMinutes) }}
+                </span>
+                <span class="movie-card__more">
+                  查看详情
+                  <el-icon><ArrowRight /></el-icon>
+                </span>
+              </div>
             </div>
-          </article>
+          </router-link>
         </div>
-      </section>
-    </main>
 
-    <footer class="site-footer">
-      <span>电影票务管理系统 · 课程项目</span>
-      <span>Spring Boot 4.1.1 · Vue 3 · Element Plus</span>
-    </footer>
+        <div class="plaza-pagination">
+          <el-pagination
+            background
+            layout="prev, pager, next"
+            :total="total"
+            :page-size="PAGE_SIZE"
+            :current-page="page"
+            @current-change="handlePageChange"
+          />
+        </div>
+      </template>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.home-page {
+.plaza-page {
   position: relative;
   min-height: 100vh;
-  padding: 0 clamp(20px, 5vw, 72px);
+  padding: 0 clamp(20px, 5vw, 48px) 64px;
   overflow: hidden;
   color: #f2ece0;
   background:
-    radial-gradient(circle at 78% 4%, rgba(229, 173, 75, 0.18), transparent 30rem),
-    radial-gradient(circle at 10% 28%, rgba(166, 47, 57, 0.16), transparent 28rem),
-    linear-gradient(180deg, #080b12 0%, #0b0f18 45%, #080b12 100%);
+    radial-gradient(circle at 86% 2%, rgba(229, 173, 75, 0.14), transparent 28rem),
+    radial-gradient(circle at 4% 36%, rgba(150, 40, 52, 0.14), transparent 26rem),
+    linear-gradient(180deg, #080b12 0%, #0b0f18 46%, #080b12 100%);
 }
 
-.backdrop {
+.plaza-page::before {
   position: absolute;
-  z-index: 0;
-  border-radius: 999px;
+  inset: 0;
   pointer-events: none;
-  opacity: 0.28;
-  filter: blur(90px);
+  content: '';
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 58%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 58%);
 }
 
-.backdrop--one {
-  top: -160px;
-  right: -100px;
-  width: 430px;
-  height: 430px;
-  background: #c8892c;
-}
-
-.backdrop--two {
-  top: 420px;
-  left: -200px;
-  width: 360px;
-  height: 360px;
-  background: #7b2535;
-}
-
-main,
-.site-footer {
+.plaza-content {
   position: relative;
   z-index: 1;
-  width: 100%;
-  max-width: 1240px;
-  margin-right: auto;
-  margin-left: auto;
+  max-width: 1200px;
+  padding-top: clamp(34px, 5vw, 64px);
+  margin: 0 auto;
 }
 
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
-  gap: clamp(32px, 6vw, 80px);
-  align-items: center;
-  padding: clamp(44px, 7vw, 84px) 0 clamp(56px, 7vw, 86px);
+.plaza-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 28px;
 }
 
 .eyebrow {
   display: flex;
-  align-items: center;
   gap: 10px;
-  margin: 0 0 16px;
+  align-items: center;
+  margin: 0 0 12px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -417,798 +355,332 @@ main,
 }
 
 .eyebrow span {
-  display: inline-block;
   width: 26px;
   height: 1px;
   background: currentColor;
   opacity: 0.75;
 }
 
-.hero h1 {
+.plaza-header h1 {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(42px, 5.5vw, 76px);
+  font-size: clamp(38px, 4.5vw, 58px);
   font-weight: 700;
-  line-height: 1.14;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: #f9f4e9;
 }
 
-.hero h1 em {
-  font-style: normal;
-  color: var(--gold);
-}
-
-.hero__lead {
+.plaza-subtitle {
   max-width: 560px;
-  margin: 24px 0 0;
-  font-size: clamp(15px, 1.4vw, 17px);
-  line-height: 1.9;
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.8;
   color: var(--muted);
 }
 
-.hero__actions {
+.plaza-total {
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 34px;
+  gap: 8px;
+  align-items: baseline;
+  padding-bottom: 4px;
+  color: var(--faint);
 }
 
-.hero__actions .el-button + .el-button {
+.plaza-total strong {
+  font-family: Georgia, serif;
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.plaza-total span {
+  font-size: 13px;
+}
+
+.plaza-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.4fr) minmax(150px, 0.8fr) minmax(150px, 0.8fr) auto;
+  gap: 14px;
+  align-items: end;
+  padding: 20px;
+  margin-bottom: 28px;
+  background: linear-gradient(160deg, rgba(24, 30, 43, 0.92), rgba(11, 15, 23, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.2);
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.filter-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #98a3b5;
+}
+
+.filter-field :deep(.el-select) {
+  width: 100%;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 1px;
+}
+
+.filter-actions .el-button + .el-button {
   margin-left: 0;
 }
 
-.gold-button.el-button {
-  --el-button-text-color: #1a1307;
-  --el-button-bg-color: #f0c36a;
-  --el-button-border-color: #f0c36a;
-  --el-button-hover-text-color: #1a1307;
-  --el-button-hover-bg-color: #ffd68a;
-  --el-button-hover-border-color: #ffd68a;
-  --el-button-active-text-color: #1a1307;
-  --el-button-active-bg-color: #dba94d;
-  --el-button-active-border-color: #dba94d;
-  height: 48px;
-  padding: 0 24px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  border-radius: 10px;
-}
-
-.ghost-button.el-button {
-  --el-button-text-color: #e9e4da;
-  --el-button-bg-color: rgba(255, 255, 255, 0.03);
-  --el-button-border-color: rgba(255, 255, 255, 0.18);
-  --el-button-hover-text-color: #f6d48e;
-  --el-button-hover-bg-color: rgba(255, 255, 255, 0.06);
-  --el-button-hover-border-color: rgba(240, 195, 106, 0.4);
-  --el-button-disabled-text-color: #8992a1;
-  --el-button-disabled-bg-color: rgba(255, 255, 255, 0.025);
-  --el-button-disabled-border-color: rgba(255, 255, 255, 0.1);
-  height: 48px;
-  padding: 0 22px;
-  border-radius: 10px;
-}
-
-.hero__points {
+.plaza-state {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  padding: 0;
-  margin: 32px 0 0;
-  font-size: 13px;
-  color: #c4c9d2;
-  list-style: none;
-}
-
-.hero__points li {
-  display: inline-flex;
+  flex-direction: column;
+  gap: 14px;
   align-items: center;
-  gap: 7px;
-}
-
-.hero__points .el-icon {
-  color: var(--gold);
-}
-
-.hero__visual {
-  display: flex;
   justify-content: center;
-  perspective: 1200px;
+  min-height: 320px;
+  padding: 40px 24px;
+  color: var(--muted);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
 }
 
-.ticket-art {
-  position: relative;
-  width: min(100%, 390px);
-  padding: 26px 26px 24px;
-  overflow: hidden;
-  background: linear-gradient(160deg, #212731 0%, #121822 52%, #0c1119 100%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 24px;
-  box-shadow:
-    0 32px 80px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transform: rotate(2.5deg);
-  animation: ticket-float 8s ease-in-out infinite;
-}
-
-.ticket-art__glow {
-  position: absolute;
-  top: -90px;
-  right: -70px;
-  width: 220px;
-  height: 220px;
-  pointer-events: none;
-  background: rgba(240, 195, 106, 0.16);
-  border-radius: 50%;
-  filter: blur(50px);
-}
-
-.ticket-art__head {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: rgba(240, 195, 106, 0.8);
-}
-
-.ticket-art__kicker {
-  margin: 34px 0 6px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: var(--faint);
-}
-
-.ticket-art h2 {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(38px, 4.2vw, 52px);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: 0.08em;
-  color: #f7e7c5;
-}
-
-.ticket-art__sub {
-  margin: 9px 0 0;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: rgba(255, 255, 255, 0.38);
-}
-
-.cinema-screen {
-  position: relative;
-  height: 10px;
-  margin: 30px 8px 0;
-  overflow: visible;
-  background: linear-gradient(180deg, rgba(246, 212, 142, 0.86), rgba(246, 212, 142, 0.16));
-  border-radius: 60% 60% 2px 2px / 100% 100% 2px 2px;
-  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
-}
-
-.cinema-screen span {
-  position: absolute;
-  top: -18px;
-  right: -18px;
-  left: -18px;
-  height: 48px;
-  background: rgba(240, 195, 106, 0.2);
-  filter: blur(22px);
-}
-
-.seat-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-  max-width: 250px;
-  margin: 22px auto 6px;
-}
-
-.seat-grid span {
-  height: 15px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 5px 5px 3px 3px;
-}
-
-.seat-grid span.is-picked {
-  background: linear-gradient(180deg, #f6d48e, #c99336);
-  border-color: transparent;
-  box-shadow: 0 0 16px rgba(243, 197, 106, 0.4);
-}
-
-.ticket-art__tear {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 24px -26px 18px;
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  color: rgba(240, 195, 106, 0.66);
-}
-
-.ticket-art__tear::before,
-.ticket-art__tear::after {
-  position: absolute;
-  top: 50%;
-  width: 22px;
-  height: 22px;
-  content: '';
-  background: #080b12;
-  border-radius: 50%;
-  transform: translateY(-50%);
-}
-
-.ticket-art__tear::before {
-  left: -11px;
-}
-
-.ticket-art__tear::after {
-  right: -11px;
-}
-
-.ticket-art__tear i {
-  flex: 1;
-  border-top: 1px dashed rgba(255, 255, 255, 0.18);
-}
-
-.ticket-art__tear span {
-  white-space: nowrap;
-}
-
-.ticket-art__foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.ticket-art__foot small {
-  display: block;
-  margin-bottom: 5px;
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  color: var(--faint);
-}
-
-.ticket-art__foot strong {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #ece5d8;
-}
-
-.barcode {
-  display: flex;
-  align-items: stretch;
-  gap: 3px;
-  height: 34px;
-}
-
-.barcode i {
-  width: 2px;
-  background: rgba(255, 255, 255, 0.55);
-}
-
-.barcode i:nth-child(3n) {
-  width: 4px;
-}
-
-.barcode i:nth-child(4n + 1) {
-  background: rgba(240, 195, 106, 0.72);
-}
-
-.status-section,
-.foundation-section,
-.roadmap-section {
-  scroll-margin-top: 20px;
-}
-
-.status-section {
-  padding-top: clamp(12px, 2vw, 24px);
-}
-
-.foundation-section {
-  padding-top: clamp(58px, 7vw, 96px);
-}
-
-.roadmap-section {
-  padding-top: clamp(58px, 7vw, 96px);
-}
-
-.section-heading {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 32px;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 26px;
-}
-
-.section-heading .eyebrow {
-  margin-bottom: 8px;
-}
-
-.section-heading h2 {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(28px, 3.4vw, 42px);
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: #f5efe3;
-}
-
-.section-heading > p {
-  max-width: 460px;
+.plaza-state p {
+  max-width: 440px;
   margin: 0;
   font-size: 14px;
   line-height: 1.8;
-  color: var(--muted);
 }
 
-.section-heading code,
-.health-card code {
-  font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
-  font-size: 0.92em;
-  color: #ddd0b7;
+.plaza-state--error {
+  border-color: rgba(232, 127, 114, 0.28);
 }
 
-.status-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr);
-  gap: 20px;
+.plaza-spinner {
+  width: 30px;
+  height: 30px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: plaza-spin 0.8s linear infinite;
 }
 
-.health-card,
-.endpoint-card {
-  padding: clamp(22px, 3vw, 32px);
-  background: linear-gradient(160deg, rgba(24, 30, 42, 0.92), rgba(14, 19, 28, 0.9));
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
-}
-
-.health-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.health-card::after {
-  position: absolute;
-  top: 0;
-  right: 10%;
-  left: 10%;
-  height: 1px;
-  content: '';
-  background: linear-gradient(90deg, transparent, rgba(240, 195, 106, 0.55), transparent);
-}
-
-.health-card__top {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.health-card__title {
-  display: flex;
-  gap: 13px;
-  align-items: center;
-}
-
-.icon-tile {
-  display: grid;
-  flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
-  color: var(--gold);
-  background: rgba(240, 195, 106, 0.09);
-  border: 1px solid rgba(240, 195, 106, 0.2);
-  border-radius: 12px;
-  place-items: center;
-}
-
-.health-card__title small {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--faint);
-}
-
-.health-card__title h3 {
-  margin: 3px 0 0;
-  font-size: 17px;
-  font-weight: 600;
-  color: #f4efe5;
-}
-
-.health-card__top > code {
-  padding: 7px 10px;
-  font-size: 12px;
-  color: #c8c0b0;
-  white-space: nowrap;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.health-indicator {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  padding: 18px;
-  margin-top: 26px;
-  background: rgba(7, 10, 16, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 16px;
-}
-
-.health-indicator__icon {
-  display: grid;
-  flex: 0 0 auto;
-  width: 56px;
-  height: 56px;
-  color: #a3adbd;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 16px;
-  place-items: center;
-}
-
-.health-indicator__icon.is-online {
-  color: #79d6a4;
-  background: rgba(68, 190, 124, 0.1);
-}
-
-.health-indicator__icon.is-offline {
-  color: #f08a7e;
-  background: rgba(232, 96, 80, 0.1);
-}
-
-.health-indicator__icon.is-loading .el-icon {
-  animation: spin 1.2s linear infinite;
-}
-
-.health-indicator strong {
-  display: block;
-  font-size: 16px;
-  font-weight: 600;
-  color: #f4efe5;
-}
-
-.health-indicator p {
-  margin: 7px 0 0;
-  font-size: 13px;
-  color: var(--muted);
-  word-break: break-word;
-}
-
-.health-meta {
+.movie-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 22px 0 0;
+  gap: 22px;
 }
 
-.health-meta div {
-  min-width: 0;
-  padding: 13px 14px;
-  background: rgba(255, 255, 255, 0.028);
-  border: 1px solid rgba(255, 255, 255, 0.055);
-  border-radius: 12px;
-}
-
-.health-meta dt {
-  font-size: 11px;
-  color: var(--faint);
-}
-
-.health-meta dd {
-  margin: 7px 0 0;
-  overflow: hidden;
-  font-size: 13px;
-  color: #e8e2d8;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.health-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  align-items: center;
-  margin-top: 20px;
-  font-size: 12px;
-  color: var(--faint);
-}
-
-.health-card__actions .el-button {
-  --el-button-text-color: #f0e9db;
-  --el-button-bg-color: rgba(255, 255, 255, 0.05);
-  --el-button-border-color: rgba(255, 255, 255, 0.14);
-  --el-button-hover-text-color: #1a1307;
-  --el-button-hover-bg-color: #f0c36a;
-  --el-button-hover-border-color: #f0c36a;
-  --el-button-active-text-color: #1a1307;
-  --el-button-active-bg-color: #dba94d;
-  --el-button-active-border-color: #dba94d;
-  --el-button-disabled-text-color: #c7bdab;
-  --el-button-disabled-bg-color: rgba(255, 255, 255, 0.05);
-  --el-button-disabled-border-color: rgba(255, 255, 255, 0.1);
-  border-radius: 9px;
-}
-
-.health-card__actions > span {
-  flex: 1 1 200px;
-  line-height: 1.7;
-}
-
-.endpoint-card .eyebrow {
-  margin-bottom: 12px;
-}
-
-.endpoint-card h3 {
-  margin: 0 0 16px;
-  font-size: 18px;
-  font-weight: 600;
-  color: #f4efe5;
-}
-
-.endpoint-card ul {
-  display: grid;
-  gap: 4px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.endpoint-card li {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 11px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.endpoint-card li:last-child {
-  border-bottom: none;
-}
-
-.endpoint-card__icon {
-  display: grid;
-  flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
-  color: var(--gold);
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 10px;
-  place-items: center;
-}
-
-.endpoint-card li div {
+.movie-card {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.endpoint-card small {
-  font-size: 11px;
-  color: var(--faint);
-}
-
-.endpoint-card a,
-.endpoint-card li div > span {
-  font-size: 13px;
-  color: #e3dccf;
-  word-break: break-all;
-}
-
-.endpoint-card a:hover {
-  color: var(--gold);
-}
-
-.endpoint-card__note {
-  padding: 13px 14px;
-  margin: 16px 0 0;
-  font-size: 12px;
-  line-height: 1.7;
-  color: #bdb5a5;
-  background: rgba(240, 195, 106, 0.06);
-  border: 1px solid rgba(240, 195, 106, 0.1);
-  border-radius: 12px;
-}
-
-.ready-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.ready-card {
-  position: relative;
-  padding: 26px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid var(--line);
+  overflow: hidden;
+  color: inherit;
+  background: linear-gradient(165deg, rgba(24, 30, 43, 0.95), rgba(11, 15, 23, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
   transition:
     transform 0.25s ease,
     border-color 0.25s ease,
-    background 0.25s ease;
+    box-shadow 0.25s ease;
 }
 
-.ready-card:hover {
-  background: rgba(255, 255, 255, 0.045);
-  border-color: rgba(240, 195, 106, 0.28);
-  transform: translateY(-4px);
+.movie-card:hover {
+  border-color: rgba(240, 195, 106, 0.35);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.36);
+  transform: translateY(-6px);
 }
 
-.ready-card__top {
+.movie-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.movie-card__poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: #0b111a;
+}
+
+.movie-card__poster::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(180deg, rgba(3, 6, 12, 0.28) 0%, transparent 26%, transparent 68%, rgba(3, 6, 12, 0.55) 100%);
+}
+
+.movie-card__poster :deep(img) {
+  transition: transform 0.45s ease;
+}
+
+.movie-card:hover .movie-card__poster :deep(img) {
+  transform: scale(1.035);
+}
+
+.movie-card__status {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  background: rgba(8, 11, 18, 0.78);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.movie-card__rating {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 6px 9px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffd58a;
+  background: rgba(8, 11, 18, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+.movie-card__rating span {
+  font-size: 12px;
+}
+
+.movie-card__body {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px 20px;
+}
+
+.movie-card__body h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #f7f0e3;
+}
+
+.movie-card__genre {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: #aab4c5;
+}
+
+.movie-card__meta {
+  display: flex;
+  gap: 10px;
   align-items: center;
   justify-content: space-between;
-}
-
-.ready-card__index {
-  font-family: Georgia, serif;
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.22);
-}
-
-.ready-card h3 {
-  margin: 22px 0 10px;
-  font-size: 18px;
-  font-weight: 600;
-  color: #f0eadd;
-}
-
-.ready-card p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.85;
-  color: var(--muted);
-}
-
-.roadmap-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.roadmap-card {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  padding: 22px 24px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 18px;
-}
-
-.roadmap-card__icon {
-  display: grid;
-  flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
-  color: #ddbc83;
-  background: rgba(240, 195, 106, 0.07);
-  border: 1px solid rgba(240, 195, 106, 0.13);
-  border-radius: 12px;
-  place-items: center;
-}
-
-.soon-label {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--gold);
-}
-
-.roadmap-card h3 {
-  margin: 6px 0 8px;
-  font-size: 17px;
-  font-weight: 600;
-  color: #eee8dc;
-}
-
-.roadmap-card p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--muted);
-}
-
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 24px;
-  justify-content: space-between;
-  padding: 24px 0 32px;
-  margin-top: clamp(56px, 7vw, 88px);
+  margin-top: 8px;
   font-size: 12px;
-  letter-spacing: 0.02em;
   color: var(--faint);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-@keyframes ticket-float {
-  0%,
-  100% {
-    transform: rotate(2.5deg) translateY(0);
-  }
-
-  50% {
-    transform: rotate(1.5deg) translateY(-10px);
-  }
+.movie-card__meta > span:first-child,
+.movie-card__more {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
 }
 
-@keyframes spin {
+.movie-card__more {
+  font-weight: 600;
+  color: #cfb37a;
+}
+
+.plaza-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+@keyframes plaza-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-@media (max-width: 980px) {
-  .hero {
-    grid-template-columns: 1fr;
-    padding-top: 36px;
+@media (max-width: 1080px) {
+  .plaza-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .hero__visual {
-    margin-top: 8px;
+  .filter-field--keyword {
+    grid-column: span 2;
   }
 
-  .status-layout {
-    grid-template-columns: 1fr;
+  .filter-actions {
+    grid-column: span 2;
+    justify-content: flex-end;
   }
 
-  .ready-grid {
-    grid-template-columns: 1fr;
+  .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 680px) {
-  .hero {
-    padding-top: 28px;
+  .plaza-page {
+    padding: 0 18px 48px;
   }
 
-  .hero__actions {
-    align-items: stretch;
+  .plaza-header {
+    align-items: flex-start;
   }
 
-  .hero__actions .el-button {
+  .plaza-filters {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .filter-field--keyword,
+  .filter-actions {
+    grid-column: auto;
+  }
+
+  .filter-actions {
     width: 100%;
   }
 
-  .roadmap-grid {
-    grid-template-columns: 1fr;
+  .filter-actions .el-button {
+    flex: 1;
   }
 
-  .health-meta {
+  .movie-grid {
     grid-template-columns: 1fr;
-  }
-
-  .ticket-art {
-    animation: none;
-    transform: none;
+    gap: 18px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
+  .plaza-page *,
+  .plaza-page *::before,
+  .plaza-page *::after {
     animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
