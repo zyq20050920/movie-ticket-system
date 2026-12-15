@@ -1,0 +1,25 @@
+# 构建产物
+target/
+node_modules/
+dist/
+
+# 环境变量与本地密钥
+.env
+.env.*
+!.env.example
+
+# 运行时文件
+logs/
+uploads/
+*.log
+
+# IDE 与操作系统
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 本地工具缓存
+.npm-cache/
+.tmp/

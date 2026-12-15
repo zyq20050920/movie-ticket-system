@@ -1,0 +1,16 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: movie-ticket-backend
+  autoconfigure:
+    # 第一阶段不连接数据库：保留依赖，但关闭数据源、JPA 与 Flyway 自动配置。
+    # 进入数据库阶段后删除以下四项，并补充数据源与 Flyway 配置。
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
+      - org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+      # 第一阶段尚未接入登录，关闭默认内存用户，避免生成无用的随机密码。
+      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
