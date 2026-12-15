@@ -1,11 +1,19 @@
 package com.movieticket.common;
 
 /**
- * 通用接口响应，后续业务接口可在此基础上扩展 data 字段。
+ * 统一接口响应：{ code, message, data }。
  */
-public record ApiResponse(int code, String message) {
+public record ApiResponse<T>(int code, String message, T data) {
 
-    public static ApiResponse ok() {
-        return new ApiResponse(0, "ok");
+    public static <T> ApiResponse<T> ok(T data) {
+        return new ApiResponse<>(0, "ok", data);
+    }
+
+    public static <T> ApiResponse<T> ok(String message, T data) {
+        return new ApiResponse<>(0, message, data);
+    }
+
+    public static <T> ApiResponse<T> error(int code, String message) {
+        return new ApiResponse<>(code, message, null);
     }
 }

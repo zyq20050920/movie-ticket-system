@@ -213,8 +213,10 @@ Successfully applied 2 migrations to schema `movie_ticket`, now at version v2
 
 ```text
 GET http://localhost:8080/api/health
-{"code":0,"message":"ok"}
+{"code":0,"message":"ok","data":null}
 ```
+
+第三阶段完成后，健康检查也使用统一的 `{ code, message, data }` 响应结构；`users` 表同时承载账号认证数据，密码哈希仍只以 BCrypt 形式保存。
 
 ### 7.2 通过 MySQL 验证
 

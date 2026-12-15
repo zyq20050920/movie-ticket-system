@@ -8,33 +8,27 @@ import {
   Connection,
   CreditCard,
   Film,
+  Key,
   Loading,
   Lock,
   Monitor,
   Refresh,
   Tickets,
+  User,
 } from '@element-plus/icons-vue'
 
+import { useAuthStore } from '@/stores/auth'
 import { useHealthStore } from '@/stores/health'
 
+const authStore = useAuthStore()
 const healthStore = useHealthStore()
 const { status, code, message, checkedAt } = storeToRefs(healthStore)
+const { user } = storeToRefs(authStore)
 
+const nickname = computed(() => user.value?.nickname || '影迷')
+const roleLabel = computed(() => (user.value?.role === 'ADMIN' ? '管理员' : '普通用户'))
 const isChecking = computed(() => status.value === 'loading')
 const isOnline = computed(() => status.value === 'online')
-
-const statusLabel = computed(() => {
-  if (status.value === 'online') return '服务正常'
-  if (status.value === 'offline') return '暂未连接'
-  if (status.value === 'loading') return '检测中'
-  return '等待检测'
-})
-
-const statusType = computed(() => {
-  if (status.value === 'online') return 'success'
-  if (status.value === 'offline') return 'danger'
-  return 'info'
-})
 
 const statusIcon = computed(() => {
   if (status.value === 'online') return CircleCheckFilled
@@ -56,19 +50,19 @@ const healthSummary = computed(() => {
 
 const readyItems = [
   {
-    icon: Monitor,
-    title: '后端 API 骨架',
-    description: 'Spring Boot 4.1.1 + Java 21，健康检查接口 /api/health 已就绪。',
+    icon: User,
+    title: '账号注册与登录',
+    description: '支持账号注册、BCrypt 密码加密与登录校验，重复账号会被拦截。',
   },
   {
-    icon: Film,
-    title: '前端首页骨架',
-    description: 'Vue 3 + Vite + Element Plus，路由、状态管理与 Axios 封装已接入。',
+    icon: Lock,
+    title: 'JWT 无状态会话',
+    description: '登录后签发 JWT，请求自动携带 Bearer Token，受保护接口校验登录状态。',
   },
   {
-    icon: Connection,
-    title: '工程化基础',
-    description: 'Git 版本管理、忽略规则、启动说明与项目规则一并建立。',
+    icon: Key,
+    title: '角色与权限基础',
+    description: '区分 USER 与 ADMIN 角色，管理员接口已预留角色权限控制。',
   },
 ]
 
@@ -88,11 +82,6 @@ const roadmapItems = [
     title: '订单与票券',
     description: '下单、支付、出票与核验的完整流程，订单状态清晰可追踪。',
   },
-  {
-    icon: Lock,
-    title: '用户与权限',
-    description: '注册登录、JWT 鉴权与角色权限，区分观众、影院与管理员。',
-  },
 ]
 
 function scrollToStatus() {
@@ -109,33 +98,13 @@ onMounted(() => {
     <div class="backdrop backdrop--one" aria-hidden="true"></div>
     <div class="backdrop backdrop--two" aria-hidden="true"></div>
 
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="电影票务管理系统首页">
-        <span class="brand__mark">
-          <el-icon :size="22"><Film /></el-icon>
-        </span>
-        <span class="brand__text">
-          <strong>电影票务管理系统</strong>
-          <small>MOVIE TICKET SYSTEM</small>
-        </span>
-      </a>
-
-      <div class="header-status">
-        <span class="phase-pill">课程项目 · 第一阶段</span>
-        <el-tag :type="statusType" effect="dark" round class="status-tag">
-          <span class="status-dot" :class="`is-${status}`"></span>
-          {{ statusLabel }}
-        </el-tag>
-      </div>
-    </header>
-
     <main>
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero__copy">
-          <p class="eyebrow"><span></span> CINEMA, SIMPLIFIED</p>
-          <h1 id="hero-title">让每一场好电影，<br /><em>都有好座位。</em></h1>
+          <p class="eyebrow"><span></span> WELCOME BACK</p>
+          <h1 id="hero-title">灯光已就位，<br /><em>好戏即将开场。</em></h1>
           <p class="hero__lead">
-            从影片浏览到选座出票，用清晰、流畅的票务体验，连接每一位观众和每一部好电影。
+            你好，{{ nickname }}。你已以「{{ roleLabel }}」身份登录。账号认证与权限基础已经就绪，系统已为你的观影旅程做好准备。
           </p>
           <div class="hero__actions">
             <el-button
@@ -154,15 +123,15 @@ onMounted(() => {
           <ul class="hero__points" aria-label="项目特点">
             <li>
               <el-icon><CircleCheckFilled /></el-icon>
-              前后端分离
+              已安全登录
             </li>
             <li>
               <el-icon><CircleCheckFilled /></el-icon>
-              RESTful API
+              JWT 会话保护
             </li>
             <li>
               <el-icon><CircleCheckFilled /></el-icon>
-              工程化起步
+              角色权限就绪
             </li>
           </ul>
         </div>
@@ -283,7 +252,7 @@ onMounted(() => {
 
           <aside class="endpoint-card" aria-label="服务地址">
             <p class="eyebrow">ENDPOINTS</p>
-            <h3>本阶段服务地址</h3>
+            <h3>服务地址与范围</h3>
             <ul>
               <li>
                 <span class="endpoint-card__icon">
@@ -313,12 +282,12 @@ onMounted(() => {
                 </span>
                 <div>
                   <small>当前开放范围</small>
-                  <span>健康检查 + 首页骨架</span>
+                  <span>账号认证 + 健康检查</span>
                 </div>
               </li>
             </ul>
             <p class="endpoint-card__note">
-              数据库、Flyway 迁移、JWT 登录与票务业务将在后续阶段接入。
+              电影、排片、选座与订单等业务将在后续阶段接入。
             </p>
           </aside>
         </div>
@@ -328,10 +297,10 @@ onMounted(() => {
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> WHAT'S READY</p>
-            <h2 id="foundation-title">骨架已就位，好戏待开场</h2>
+            <h2 id="foundation-title">账号认证已就位，好戏待开场</h2>
           </div>
           <p>
-            第一阶段只搭建工程基础：不连接数据库、不包含业务接口，也不提前实现登录鉴权。
+            第三阶段完成了账号注册登录、JWT 会话与角色权限基础；电影与选座等业务功能暂未实现。
           </p>
         </div>
 
@@ -418,7 +387,6 @@ onMounted(() => {
   background: #7b2535;
 }
 
-.site-header,
 main,
 .site-footer {
   position: relative;
@@ -427,103 +395,6 @@ main,
   max-width: 1240px;
   margin-right: auto;
   margin-left: auto;
-}
-
-.site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-  padding: 28px 0;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand__mark {
-  display: grid;
-  flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
-  color: #1a1307;
-  background: linear-gradient(145deg, #f6d48e, #d8a247);
-  border-radius: 13px;
-  box-shadow: 0 10px 30px rgba(240, 195, 106, 0.18);
-  place-items: center;
-}
-
-.brand__text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.brand__text strong {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  letter-spacing: 0.04em;
-  color: #f7f0e3;
-}
-
-.brand__text small {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--faint);
-}
-
-.header-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.phase-pill {
-  padding: 7px 12px;
-  font-size: 12px;
-  color: #bdb5a5;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-}
-
-.status-tag.el-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 12px;
-  font-weight: 600;
-  border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.status-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  background: #9aa3b2;
-  border-radius: 50%;
-}
-
-.status-dot.is-online {
-  background: #6fd49b;
-  box-shadow: 0 0 0 3px rgba(111, 212, 155, 0.14);
-}
-
-.status-dot.is-offline {
-  background: #ef8175;
-  box-shadow: 0 0 0 3px rgba(239, 129, 117, 0.14);
-}
-
-.status-dot.is-loading {
-  background: #f0c36a;
-  animation: pulse 1.3s ease-in-out infinite;
 }
 
 .hero {
@@ -1285,17 +1156,6 @@ main,
   }
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.4;
-  }
-}
-
 @media (max-width: 980px) {
   .hero {
     grid-template-columns: 1fr;
@@ -1316,16 +1176,6 @@ main,
 }
 
 @media (max-width: 680px) {
-  .site-header {
-    align-items: flex-start;
-    padding-top: 20px;
-  }
-
-  .header-status {
-    width: 100%;
-    justify-content: space-between;
-  }
-
   .hero {
     padding-top: 28px;
   }
