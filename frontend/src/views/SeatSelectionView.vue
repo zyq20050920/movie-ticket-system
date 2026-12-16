@@ -57,6 +57,14 @@ const rowGroups = computed(() => {
   }
   return rows
 })
+const seatCounts = computed(() => {
+  const seats = seatMap.value?.seats || []
+  return {
+    available: seats.filter((seat) => seat.status === 'AVAILABLE').length,
+    locked: seats.filter((seat) => seat.status === 'LOCKED').length,
+    sold: seats.filter((seat) => seat.status === 'SOLD').length,
+  }
+})
 const backTarget = computed(() =>
   seatMap.value?.movieId
     ? { name: 'movie-detail', params: { id: seatMap.value.movieId } }
@@ -272,18 +280,22 @@ watch(
               <span class="legend-item">
                 <i class="legend-seat legend-seat--available"></i>
                 可选
+                <em class="legend-count">{{ seatCounts.available }}</em>
               </span>
               <span class="legend-item">
                 <i class="legend-seat legend-seat--selected"></i>
                 已选
+                <em class="legend-count">{{ selectedCount }}</em>
               </span>
               <span class="legend-item">
                 <i class="legend-seat legend-seat--locked"></i>
                 已锁定
+                <em class="legend-count">{{ seatCounts.locked }}</em>
               </span>
               <span class="legend-item">
                 <i class="legend-seat legend-seat--sold"></i>
                 已售出
+                <em class="legend-count">{{ seatCounts.sold }}</em>
               </span>
             </div>
 
@@ -618,8 +630,10 @@ watch(
   color: #1a1307;
   background: linear-gradient(180deg, #f7d791, #e3b457);
   border-color: #f7d791;
-  box-shadow: 0 0 0 3px rgba(240, 195, 106, 0.16);
-  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 4px rgba(240, 195, 106, 0.22),
+    0 10px 22px rgba(240, 195, 106, 0.24);
+  transform: translateY(-3px) scale(1.05);
 }
 
 .seat-button.is-selected::after {
@@ -671,6 +685,25 @@ watch(
   align-items: center;
   font-size: 12px;
   color: var(--muted);
+}
+
+.legend-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 1px;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  color: #d3dce8;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
 }
 
 .legend-seat {

@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElInput, ElOption, ElPagination, ElSelect } from 'element-plus'
-import { ArrowRight, Clock, Film, Refresh, Search } from '@element-plus/icons-vue'
+import { ArrowRight, Clock, Film, Monitor, Refresh, Search, Tickets } from '@element-plus/icons-vue'
 
 import PosterImage from '@/components/PosterImage.vue'
 import { fetchMovieGenres, fetchMovies } from '@/api/movies'
@@ -24,6 +24,7 @@ const filters = reactive({
 const genres = ref([])
 const movies = ref([])
 const total = ref(0)
+const catalogSize = ref(null)
 const page = ref(1)
 const loading = ref(true)
 const errorMessage = ref('')
@@ -115,6 +116,22 @@ async function loadGenres() {
   }
 }
 
+async function loadCatalogSize() {
+  try {
+    const data = unwrapData(await fetchMovies({ page: 1, pageSize: 1 }), '电影总数加载失败')
+    catalogSize.value = Number.isFinite(Number(data.total)) ? Number(data.total) : null
+  } catch {
+    catalogSize.value = null
+  }
+}
+
+function movieGenreList(genre) {
+  return String(genre || '')
+    .split('/')
+    .map((item) => item.trim())
+    .filter(Boolean)
+}
+
 function applyFilters() {
   const target = {}
   const keyword = filters.keyword.trim()
@@ -165,18 +182,67 @@ watch(
   { immediate: true },
 )
 
-onMounted(loadGenres)
+onMounted(() => {
+  loadGenres()
+  loadCatalogSize()
+})
 </script>
 
 <template>
   <div class="plaza-page">
     <div class="plaza-content">
+      <section class="plaza-hero" aria-labelledby="plaza-hero-title">
+        <div class="plaza-hero__copy">
+          <p class="eyebrow"><span></span> CINEMA SELECTION</p>
+          <h1 id="plaza-hero-title">电影广场</h1>
+          <p class="plaza-hero__slogan">把今晚，交给一场好电影。</p>
+          <p class="plaza-hero__description">
+            从科幻、动画到悬疑、爱情，精选本地主题海报与未来场次。在线选座，模拟支付，轻松出票。
+          </p>
+          <div class="plaza-hero__chips">
+            <span>
+              <el-icon><Film /></el-icon>
+              <template v-if="catalogSize !== null">{{ catalogSize }} 部精选影片</template>
+              <template v-else>多类型精选影片</template>
+            </span>
+            <span>
+              <el-icon><Monitor /></el-icon>
+              IMAX · 杜比 · 普通厅
+            </span>
+            <span>
+              <el-icon><Tickets /></el-icon>
+              在线选座 · 模拟出票
+            </span>
+          </div>
+        </div>
+
+        <div class="plaza-hero__posters" aria-hidden="true">
+          <figure class="hero-poster hero-poster--left">
+            <PosterImage
+              src="/posters/the-wandering-earth-2.svg"
+              alt="流浪地球2 海报"
+              title="流浪地球2"
+            />
+          </figure>
+          <figure class="hero-poster hero-poster--center">
+            <PosterImage src="/posters/ne-zha-2.svg" alt="哪吒之魔童闹海 海报" title="哪吒之魔童闹海" />
+          </figure>
+          <figure class="hero-poster hero-poster--right">
+            <PosterImage
+              src="/posters/creation-of-the-gods.svg"
+              alt="封神第一部 海报"
+              title="封神第一部"
+            />
+          </figure>
+        </div>
+      </section>
+
       <header class="plaza-header">
         <div>
           <p class="eyebrow"><span></span> NOW SHOWING</p>
-          <h1>电影广场</h1>
+          <h2 class="plaza-section-title">本周片单</h2>
           <p class="plaza-subtitle">
-            发现好电影，查看未来场次，准备开启下一场光影之旅。
+            按片名、类型或上映状态筛选，找到属于你的下一场电影。
           </p>
         </div>
         <div class="plaza-total" aria-live="polite">
@@ -270,7 +336,10 @@ onMounted(loadGenres)
             </div>
             <div class="movie-card__body">
               <h2>{{ movie.title }}</h2>
-              <p class="movie-card__genre">{{ movie.genre }}</p>
+              <p class="movie-card__director">导演 · {{ movie.director }}</p>
+              <div class="movie-card__genres">
+                <span v-for="genre in movieGenreList(movie.genre)" :key="genre">{{ genre }}</span>
+              </div>
               <div class="movie-card__meta">
                 <span>
                   <el-icon><Clock /></el-icon>
@@ -329,9 +398,145 @@ onMounted(loadGenres)
 .plaza-content {
   position: relative;
   z-index: 1;
-  max-width: 1200px;
+  max-width: 1260px;
   padding-top: clamp(34px, 5vw, 64px);
   margin: 0 auto;
+}
+
+.plaza-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+  gap: clamp(20px, 4vw, 48px);
+  align-items: center;
+  min-height: 390px;
+  padding: clamp(28px, 4vw, 48px);
+  margin-bottom: 34px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 84% 18%, rgba(240, 195, 106, 0.16), transparent 17rem),
+    radial-gradient(circle at 4% 92%, rgba(150, 40, 52, 0.18), transparent 20rem),
+    linear-gradient(135deg, rgba(22, 28, 41, 0.97), rgba(8, 11, 18, 0.99));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 28px;
+  box-shadow: 0 28px 85px rgba(0, 0, 0, 0.34);
+  isolation: isolate;
+}
+
+.plaza-hero::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.04), transparent 38%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.018) 0,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 74px
+    );
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.8), transparent 72%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.8), transparent 72%);
+}
+
+.plaza-hero__copy {
+  position: relative;
+  z-index: 2;
+}
+
+.plaza-hero h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(48px, 5.3vw, 74px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #f9f4e9;
+}
+
+.plaza-hero__slogan {
+  margin: 8px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 600;
+  line-height: 1.4;
+  color: #f0d19a;
+}
+
+.plaza-hero__description {
+  max-width: 570px;
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+.plaza-hero__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.plaza-hero__chips > span {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 7px 11px;
+  font-size: 11px;
+  color: #ced7e3;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+}
+
+.plaza-hero__chips .el-icon {
+  color: var(--gold);
+}
+
+.plaza-hero__posters {
+  position: relative;
+  z-index: 1;
+  height: 330px;
+  min-width: 0;
+}
+
+.hero-poster {
+  position: absolute;
+  top: 50%;
+  aspect-ratio: 2 / 3;
+  margin: 0;
+  overflow: hidden;
+  background: #0b111a;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+}
+
+.hero-poster--left {
+  left: 1%;
+  width: 43%;
+  transform: translateY(-50%) rotate(-9deg);
+}
+
+.hero-poster--center {
+  top: 47%;
+  left: 27%;
+  z-index: 1;
+  width: 47%;
+  border-color: rgba(240, 195, 106, 0.36);
+  box-shadow:
+    0 26px 65px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(240, 195, 106, 0.16);
+  transform: translateY(-50%) rotate(2deg);
+}
+
+.hero-poster--right {
+  right: 0;
+  width: 43%;
+  transform: translateY(-50%) rotate(9deg);
 }
 
 .plaza-header {
@@ -361,10 +566,10 @@ onMounted(loadGenres)
   opacity: 0.75;
 }
 
-.plaza-header h1 {
+.plaza-section-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(38px, 4.5vw, 58px);
+  font-size: clamp(32px, 3.1vw, 44px);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -389,7 +594,7 @@ onMounted(loadGenres)
 
 .plaza-total strong {
   font-family: Georgia, serif;
-  font-size: 46px;
+  font-size: 42px;
   font-weight: 400;
   line-height: 1;
   color: var(--gold);
@@ -479,7 +684,7 @@ onMounted(loadGenres)
 .movie-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  gap: 26px;
 }
 
 .movie-card {
@@ -498,9 +703,9 @@ onMounted(loadGenres)
 }
 
 .movie-card:hover {
-  border-color: rgba(240, 195, 106, 0.35);
-  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.36);
-  transform: translateY(-6px);
+  border-color: rgba(240, 195, 106, 0.44);
+  box-shadow: 0 30px 82px rgba(0, 0, 0, 0.4);
+  transform: translateY(-8px);
 }
 
 .movie-card:focus-visible {
@@ -528,7 +733,7 @@ onMounted(loadGenres)
 }
 
 .movie-card:hover .movie-card__poster :deep(img) {
-  transform: scale(1.035);
+  transform: scale(1.055);
 }
 
 .movie-card__status {
@@ -569,25 +774,41 @@ onMounted(loadGenres)
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 18px 20px 20px;
+  padding: 20px 22px 22px;
 }
 
 .movie-card__body h2 {
   margin: 0;
   overflow-wrap: anywhere;
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 700;
   line-height: 1.35;
   color: #f7f0e3;
 }
 
-.movie-card__genre {
+.movie-card__director {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  color: #aab4c5;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.movie-card__genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0;
+}
+
+.movie-card__genres span {
+  padding: 4px 8px;
+  font-size: 11px;
+  line-height: 1.2;
+  color: #dbc08d;
+  background: rgba(240, 195, 106, 0.07);
+  border: 1px solid rgba(240, 195, 106, 0.18);
+  border-radius: 999px;
 }
 
 .movie-card__meta {
@@ -643,6 +864,21 @@ onMounted(loadGenres)
   }
 }
 
+@media (max-width: 980px) {
+  .plaza-hero {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: clamp(24px, 5vw, 36px);
+  }
+
+  .plaza-hero__posters {
+    width: 100%;
+    max-width: 430px;
+    height: 300px;
+    margin: 0 auto;
+  }
+}
+
 @media (max-width: 680px) {
   .plaza-page {
     padding: 0 18px 48px;
@@ -650,6 +886,28 @@ onMounted(loadGenres)
 
   .plaza-header {
     align-items: flex-start;
+  }
+
+  .plaza-hero {
+    padding: 24px 20px;
+    margin-bottom: 28px;
+    border-radius: 22px;
+  }
+
+  .plaza-hero h1 {
+    font-size: 48px;
+  }
+
+  .plaza-hero__slogan {
+    font-size: 22px;
+  }
+
+  .plaza-hero__description {
+    font-size: 13px;
+  }
+
+  .plaza-hero__posters {
+    height: 220px;
   }
 
   .plaza-filters {

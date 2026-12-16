@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft, ArrowRight, Tickets } from '@element-plus/icons-vue'
@@ -28,6 +28,32 @@ const loading = ref(true)
 const errorMessage = ref('')
 
 let requestSequence = 0
+
+const showtimeGroups = computed(() => {
+  const groups = []
+  for (const showtime of movie.value?.showtimes || []) {
+    const key = String(showtime.startTime).slice(0, 10)
+    let group = groups.find((item) => item.key === key)
+    if (!group) {
+      group = {
+        key,
+        label: formatMonthDay(showtime.startTime),
+        weekday: formatWeekday(showtime.startTime),
+        items: [],
+      }
+      groups.push(group)
+    }
+    group.items.push(showtime)
+  }
+  return groups
+})
+
+function movieGenreList(genre) {
+  return String(genre || '')
+    .split('/')
+    .map((item) => item.trim())
+    .filter(Boolean)
+}
 
 async function loadMovie() {
   const sequence = ++requestSequence
@@ -99,7 +125,13 @@ watch(
               <span class="movie-status" :class="movieStatusClass(movie.status)">
                 {{ movie.status }}
               </span>
-              <span class="movie-info__genre">{{ movie.genre }}</span>
+              <span class="movie-info__score">
+                <span aria-hidden="true">★</span>
+                {{ Number(movie.rating).toFixed(1) }}
+              </span>
+              <div class="movie-info__genres">
+                <span v-for="genre in movieGenreList(movie.genre)" :key="genre">{{ genre }}</span>
+              </div>
             </div>
 
             <h1 id="movie-title">{{ movie.title }}</h1>
@@ -147,56 +179,68 @@ watch(
               <p class="eyebrow">SHOWTIMES</p>
               <h2 id="showtimes-title">未来场次</h2>
             </div>
-            <p class="showtimes-note">选择场次后进入选座页面，座位状态实时同步。</p>
+            <p class="showtimes-note">
+              <template v-if="movie.showtimes?.length">
+                共 {{ movie.showtimes.length }} 场未来场次，
+              </template>
+              选择场次后进入选座页面，座位状态实时同步。
+            </p>
           </div>
 
-          <div v-if="movie.showtimes?.length" class="showtime-list">
-            <article v-for="showtime in movie.showtimes" :key="showtime.id" class="showtime-row">
-              <div class="showtime-row__when">
-                <strong>
-                  {{ formatMonthDay(showtime.startTime) }}
-                  <span>{{ formatWeekday(showtime.startTime) }}</span>
-                </strong>
-                <span class="showtime-row__time">
-                  {{ formatTime(showtime.startTime) }} - {{ formatTime(showtime.endTime) }}
-                </span>
+          <div v-if="showtimeGroups.length" class="showtime-days">
+            <section v-for="group in showtimeGroups" :key="group.key" class="showtime-day">
+              <header class="showtime-day__head">
+                <span class="showtime-day__date">{{ group.label }}</span>
+                <span class="showtime-day__weekday">{{ group.weekday }}</span>
+                <span class="showtime-day__count">{{ group.items.length }} 场</span>
+              </header>
+
+              <div class="showtime-list">
+                <article v-for="showtime in group.items" :key="showtime.id" class="showtime-row">
+                  <div class="showtime-row__when">
+                    <strong>
+                      {{ formatTime(showtime.startTime) }} - {{ formatTime(showtime.endTime) }}
+                    </strong>
+                    <span class="showtime-row__caption">放映时间</span>
+                  </div>
+
+                  <div class="showtime-row__hall">
+                    <span class="showtime-row__hall-name">{{ showtime.hallName }}</span>
+                    <el-tag
+                      :type="hallTypeTagType(showtime.hallType)"
+                      effect="dark"
+                      round
+                      size="small"
+                    >
+                      {{ showtime.hallType }}
+                    </el-tag>
+                  </div>
+
+                  <div class="showtime-row__status">
+                    <el-tag
+                      :type="showtimeStatusTagType(showtime.status)"
+                      effect="dark"
+                      round
+                      size="small"
+                    >
+                      {{ showtimeStatusLabel(showtime.status) }}
+                    </el-tag>
+                  </div>
+
+                  <div class="showtime-row__price">{{ formatPrice(showtime.price) }}</div>
+
+                  <el-button
+                    class="showtime-row__action"
+                    type="primary"
+                    :disabled="showtime.status !== 'ON_SALE'"
+                    @click="handleChooseShowtime(showtime)"
+                  >
+                    选择场次
+                    <el-icon class="el-icon--right"><ArrowRight /></el-icon>
+                  </el-button>
+                </article>
               </div>
-
-              <div class="showtime-row__hall">
-                <span class="showtime-row__hall-name">{{ showtime.hallName }}</span>
-                <el-tag
-                  :type="hallTypeTagType(showtime.hallType)"
-                  effect="dark"
-                  round
-                  size="small"
-                >
-                  {{ showtime.hallType }}
-                </el-tag>
-              </div>
-
-              <div class="showtime-row__status">
-                <el-tag
-                  :type="showtimeStatusTagType(showtime.status)"
-                  effect="dark"
-                  round
-                  size="small"
-                >
-                  {{ showtimeStatusLabel(showtime.status) }}
-                </el-tag>
-              </div>
-
-              <div class="showtime-row__price">{{ formatPrice(showtime.price) }}</div>
-
-              <el-button
-                class="showtime-row__action"
-                type="primary"
-                :disabled="showtime.status !== 'ON_SALE'"
-                @click="handleChooseShowtime(showtime)"
-              >
-                选择场次
-                <el-icon class="el-icon--right"><ArrowRight /></el-icon>
-              </el-button>
-            </article>
+            </section>
           </div>
 
           <div v-else class="detail-state detail-state--small">
@@ -326,10 +370,39 @@ watch(
   align-items: center;
 }
 
-.movie-info__genre {
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+.movie-info__score {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 5px 9px;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffd58a;
+  background: rgba(240, 195, 106, 0.08);
+  border: 1px solid rgba(240, 195, 106, 0.22);
+  border-radius: 999px;
+}
+
+.movie-info__score span {
+  font-size: 12px;
+}
+
+.movie-info__genres {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.movie-info__genres span {
+  padding: 4px 9px;
+  font-size: 11px;
+  color: #dbc08d;
+  background: rgba(240, 195, 106, 0.06);
+  border: 1px solid rgba(240, 195, 106, 0.18);
+  border-radius: 999px;
 }
 
 .movie-info h1 {
@@ -454,9 +527,43 @@ watch(
   gap: 12px;
 }
 
+.showtime-days {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.showtime-day__head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding-bottom: 9px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.showtime-day__date {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: #f0d7a6;
+}
+
+.showtime-day__weekday {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.showtime-day__count {
+  margin-left: auto;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
 .showtime-row {
   display: grid;
-  grid-template-columns: minmax(170px, 1.05fr) minmax(170px, 1fr) auto auto auto;
+  grid-template-columns: minmax(150px, 0.9fr) minmax(170px, 1fr) auto auto auto;
   gap: 16px;
   align-items: center;
   padding: 16px 20px;
@@ -487,18 +594,10 @@ watch(
   color: #f4eee2;
 }
 
-.showtime-row__when strong span {
-  margin-left: 4px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.showtime-row__time {
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  color: var(--muted);
+.showtime-row__caption {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--faint);
 }
 
 .showtime-row__hall {

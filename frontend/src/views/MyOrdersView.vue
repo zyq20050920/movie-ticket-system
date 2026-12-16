@@ -277,6 +277,7 @@ onMounted(loadOrders)
           <article v-for="order in orders" :key="order.id" class="order-card">
             <header class="order-card__head">
               <div class="order-card__no">
+                <span class="order-ticket-mark">E-TICKET</span>
                 <span>订单号</span>
                 <strong>{{ order.orderNo }}</strong>
               </div>
@@ -574,8 +575,11 @@ onMounted(loadOrders)
 }
 
 .order-card {
+  position: relative;
   overflow: hidden;
-  background: linear-gradient(160deg, rgba(24, 30, 43, 0.94), rgba(11, 15, 23, 0.97));
+  background:
+    radial-gradient(circle at 100% 0, rgba(240, 195, 106, 0.06), transparent 15rem),
+    linear-gradient(160deg, rgba(24, 30, 43, 0.94), rgba(11, 15, 23, 0.97));
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 20px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
@@ -594,10 +598,23 @@ onMounted(loadOrders)
 
 .order-card__no {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+  row-gap: 4px;
   align-items: baseline;
   font-size: 12px;
   color: var(--faint);
+}
+
+.order-ticket-mark {
+  padding: 3px 7px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: #1a1307;
+  background: linear-gradient(180deg, #f0c573, #d7a94f);
+  border-radius: 999px;
 }
 
 .order-card__no strong {
@@ -610,7 +627,7 @@ onMounted(loadOrders)
 
 .order-card__body {
   display: grid;
-  grid-template-columns: 86px minmax(0, 1fr) minmax(180px, 220px);
+  grid-template-columns: 86px minmax(0, 1fr) minmax(230px, 270px);
   gap: 20px;
   align-items: center;
   padding: 20px 22px;
@@ -674,12 +691,20 @@ onMounted(loadOrders)
 .order-code {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+}
+
+.order-code {
+  padding: 11px 13px;
+  background: rgba(240, 195, 106, 0.06);
+  border: 1px solid rgba(240, 195, 106, 0.18);
+  border-radius: 12px;
 }
 
 .order-amount span,
 .order-code span {
   font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--faint);
 }
 
@@ -693,15 +718,21 @@ onMounted(loadOrders)
 
 .order-code__value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #f5efe3;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  color: #ffd58a;
+  overflow-wrap: anywhere;
 }
 
 .order-code__value.is-invalid {
   color: #8e99aa;
   text-decoration: line-through;
+}
+
+.order-card__head .order-status {
+  font-size: 12px;
 }
 
 .order-code small {
@@ -716,13 +747,15 @@ onMounted(loadOrders)
 }
 
 .order-card__foot {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 14px 20px;
   align-items: center;
   justify-content: space-between;
   padding: 14px 22px 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.012);
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
 }
 
 .order-times {

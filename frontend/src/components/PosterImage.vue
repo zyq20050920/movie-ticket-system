@@ -18,12 +18,35 @@ const props = defineProps({
 })
 
 const failed = ref(false)
+const attempt = ref(0)
 
 const safeSrc = computed(() => props.src?.trim() || '')
+const candidates = computed(() => {
+  if (!safeSrc.value) {
+    return []
+  }
+  const looksLikeLocalSvg =
+    safeSrc.value.startsWith('/posters/') && safeSrc.value.toLowerCase().endsWith('.svg')
+  if (!looksLikeLocalSvg) {
+    return [safeSrc.value]
+  }
+  const base = safeSrc.value.slice(0, -4)
+  return [safeSrc.value, `${base}.jpg`, `${base}.jpeg`, `${base}.png`, `${base}.webp`]
+})
+const currentSrc = computed(() => candidates.value[attempt.value] || '')
+
+function handleImageError() {
+  if (attempt.value < candidates.value.length - 1) {
+    attempt.value += 1
+    return
+  }
+  failed.value = true
+}
 
 watch(
   () => props.src,
   () => {
+    attempt.value = 0
     failed.value = false
   },
 )
@@ -32,11 +55,10 @@ watch(
 <template>
   <div class="poster-image">
     <img
-      v-if="safeSrc && !failed"
-      :src="safeSrc"
+      v-if="currentSrc && !failed"
+      :src="currentSrc"
       :alt="alt || title || '电影海报'"
-      loading="lazy"
-      @error="failed = true"
+      @error="handleImageError"
     />
     <div v-else class="poster-image__fallback" aria-label="暂无海报">
       <el-icon :size="28"><Film /></el-icon>

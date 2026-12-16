@@ -1,51 +1,85 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600" role="img" aria-label="肖申克的救赎 主题海报">
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="720" viewBox="0 0 480 720" role="img" aria-label="肖申克的救赎 主题电影海报，已下架，评分 9.7">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0e1724"/>
-      <stop offset="0.55" stop-color="#1d2a3a"/>
-      <stop offset="1" stop-color="#080d14"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.72" y2="1">
+      <stop offset="0" stop-color="#050d13"/>
+      <stop offset="0.55" stop-color="#10232c"/>
+      <stop offset="1" stop-color="#293b3c"/>
     </linearGradient>
-    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffe8bb" stop-opacity="0.65"/>
-      <stop offset="0.65" stop-color="#ffe8bb" stop-opacity="0.15"/>
-      <stop offset="1" stop-color="#ffe8bb" stop-opacity="0"/>
+    <radialGradient id="vignette" cx="50%" cy="36%" r="80%">
+      <stop offset="0.42" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.62"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#04060b" stop-opacity="0"/>
+      <stop offset="0.42" stop-color="#04060b" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#04060b" stop-opacity="0.97"/>
     </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.86" numOctaves="2" seed="17" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix in="noise" type="saturate" values="0" result="mono"/>
+      <feComponentTransfer in="mono">
+        <feFuncA type="linear" slope="0.6"/>
+      </feComponentTransfer>
+    </filter>
+
+      <radialGradient id="windowLight" cx="50%" cy="42%" r="55%">
+        <stop offset="0" stop-color="#ffe5ad" stop-opacity="0.82"/>
+        <stop offset="0.45" stop-color="#d39a51" stop-opacity="0.28"/>
+        <stop offset="1" stop-color="#d39a51" stop-opacity="0"/>
+      </radialGradient>
+
   </defs>
+  <rect width="480" height="720" fill="url(#bg)"/>
 
-  <rect width="400" height="600" fill="url(#bg)"/>
-  <g stroke="#b8c4d5" stroke-opacity="0.16" stroke-width="1">
-    <path d="M0 56 H400"/><path d="M0 94 H400"/><path d="M0 132 H400"/><path d="M0 170 H400"/>
-    <path d="M0 208 H400"/><path d="M0 246 H400"/><path d="M0 284 H400"/><path d="M0 322 H400"/><path d="M0 356 H400"/>
-    <path d="M40 56 V356"/><path d="M104 56 V356"/><path d="M168 56 V356"/><path d="M232 56 V356"/>
-    <path d="M296 56 V356"/><path d="M360 56 V356"/>
+      <circle cx="246" cy="196" r="212" fill="url(#windowLight)"/>
+      <rect x="140" y="64" width="210" height="255" rx="3" fill="#07131b" stroke="#b99a63" stroke-opacity="0.48" stroke-width="2"/>
+      <rect x="150" y="74" width="190" height="235" fill="#0c2732" opacity="0.9"/>
+      <line x1="196.8" y1="243.5" x2="192.8" y2="258.3" stroke="#dceffb" stroke-opacity="0.42" stroke-width="1" stroke-linecap="round"/><line x1="283.0" y1="159.4" x2="279.0" y2="180.4" stroke="#dceffb" stroke-opacity="0.25" stroke-width="1" stroke-linecap="round"/><line x1="163.2" y1="274.4" x2="159.2" y2="285.0" stroke="#dceffb" stroke-opacity="0.23" stroke-width="1" stroke-linecap="round"/><line x1="243.7" y1="223.6" x2="239.7" y2="236.2" stroke="#dceffb" stroke-opacity="0.41" stroke-width="1" stroke-linecap="round"/><line x1="239.2" y1="165.6" x2="235.2" y2="195.6" stroke="#dceffb" stroke-opacity="0.21" stroke-width="1" stroke-linecap="round"/><line x1="330.5" y1="158.4" x2="326.5" y2="185.4" stroke="#dceffb" stroke-opacity="0.35" stroke-width="1" stroke-linecap="round"/><line x1="261.9" y1="185.2" x2="257.9" y2="217.7" stroke="#dceffb" stroke-opacity="0.31" stroke-width="1" stroke-linecap="round"/><line x1="244.4" y1="127.8" x2="240.4" y2="143.5" stroke="#dceffb" stroke-opacity="0.40" stroke-width="1" stroke-linecap="round"/><line x1="187.7" y1="170.4" x2="183.7" y2="202.9" stroke="#dceffb" stroke-opacity="0.26" stroke-width="1" stroke-linecap="round"/><line x1="314.6" y1="141.8" x2="310.6" y2="162.1" stroke="#dceffb" stroke-opacity="0.27" stroke-width="1" stroke-linecap="round"/><line x1="313.8" y1="198.6" x2="309.8" y2="217.0" stroke="#dceffb" stroke-opacity="0.35" stroke-width="1" stroke-linecap="round"/><line x1="172.3" y1="114.2" x2="168.3" y2="125.1" stroke="#dceffb" stroke-opacity="0.23" stroke-width="1" stroke-linecap="round"/><line x1="295.0" y1="143.1" x2="291.0" y2="154.5" stroke="#dceffb" stroke-opacity="0.31" stroke-width="1" stroke-linecap="round"/><line x1="181.5" y1="158.8" x2="177.5" y2="167.9" stroke="#dceffb" stroke-opacity="0.37" stroke-width="1" stroke-linecap="round"/><line x1="198.0" y1="146.9" x2="194.0" y2="169.5" stroke="#dceffb" stroke-opacity="0.38" stroke-width="1" stroke-linecap="round"/><line x1="225.6" y1="223.2" x2="221.6" y2="235.7" stroke="#dceffb" stroke-opacity="0.25" stroke-width="1" stroke-linecap="round"/><line x1="170.7" y1="206.0" x2="166.7" y2="237.0" stroke="#dceffb" stroke-opacity="0.44" stroke-width="1" stroke-linecap="round"/><line x1="170.5" y1="188.1" x2="166.5" y2="200.8" stroke="#dceffb" stroke-opacity="0.31" stroke-width="1" stroke-linecap="round"/><line x1="168.6" y1="219.6" x2="164.6" y2="247.7" stroke="#dceffb" stroke-opacity="0.39" stroke-width="1" stroke-linecap="round"/><line x1="203.8" y1="206.1" x2="199.8" y2="237.5" stroke="#dceffb" stroke-opacity="0.21" stroke-width="1" stroke-linecap="round"/><line x1="277.2" y1="280.1" x2="273.2" y2="290.1" stroke="#dceffb" stroke-opacity="0.34" stroke-width="1" stroke-linecap="round"/><line x1="330.5" y1="152.2" x2="326.5" y2="184.9" stroke="#dceffb" stroke-opacity="0.27" stroke-width="1" stroke-linecap="round"/><line x1="190.7" y1="299.0" x2="186.7" y2="312.9" stroke="#dceffb" stroke-opacity="0.22" stroke-width="1" stroke-linecap="round"/><line x1="284.4" y1="216.7" x2="280.4" y2="239.4" stroke="#dceffb" stroke-opacity="0.40" stroke-width="1" stroke-linecap="round"/><line x1="186.6" y1="99.6" x2="182.6" y2="128.5" stroke="#dceffb" stroke-opacity="0.30" stroke-width="1" stroke-linecap="round"/><line x1="216.5" y1="157.4" x2="212.5" y2="181.9" stroke="#dceffb" stroke-opacity="0.27" stroke-width="1" stroke-linecap="round"/>
+      <g stroke="#07131b" stroke-width="7">
+        <line x1="200" y1="66" x2="200" y2="317"/>
+        <line x1="245" y1="66" x2="245" y2="317"/>
+        <line x1="290" y1="66" x2="290" y2="317"/>
+      </g>
+      <g stroke="#0a0f13" stroke-width="11">
+        <line x1="82" y1="30" x2="82" y2="430"/>
+        <line x1="402" y1="30" x2="402" y2="430"/>
+      </g>
+      <g fill="#03080c">
+        <circle cx="240" cy="300" r="17"/>
+        <path d="M220 319 Q240 303 260 319 L267 410 L214 410 Z"/>
+        <path d="M225 328 L190 264 L202 252 L239 322 Z"/>
+        <path d="M254 328 L302 255 L290 243 L238 323 Z"/>
+        <path d="M214 410 L198 480 L230 480 L238 425 L248 425 L258 480 L290 480 L267 410 Z"/>
+      </g>
+      <g fill="#bfdbe8" opacity="0.3">
+        <circle cx="174" cy="118" r="1"/><circle cx="286" cy="242" r="1.2"/>
+        <circle cx="312" cy="96" r="0.9"/><circle cx="172" cy="276" r="0.8"/>
+      </g>
+      <g stroke="#9db0b7" stroke-opacity="0.16" stroke-width="1">
+        <line x1="30" y1="142" x2="140" y2="142"/>
+        <line x1="350" y1="322" x2="470" y2="322"/>
+        <line x1="30" y1="384" x2="190" y2="384"/>
+      </g>
+
+  <rect x="0" y="300" width="480" height="420" fill="url(#fade)"/>
+  <rect width="480" height="720" fill="url(#vignette)"/>
+  <rect width="480" height="720" filter="url(#grain)" opacity="0.14" style="mix-blend-mode:soft-light"/>
+  <rect x="25" y="52" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="52" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="79" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="79" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="106" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="106" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="133" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="133" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="160" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="160" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="187" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="187" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="214" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="214" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="241" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="241" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="268" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="268" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="295" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="295" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="322" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="322" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="349" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="349" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="376" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="376" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="403" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="403" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="430" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="430" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="457" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="457" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="484" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="484" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="511" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="511" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="538" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="538" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="565" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="565" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="592" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="592" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="619" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="619" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="646" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="646" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/>
+  <rect x="12" y="12" width="456" height="696" rx="10" fill="none" stroke="#d8b775" stroke-opacity="0.58" stroke-width="1.2"/>
+  <rect x="20" y="20" width="440" height="680" rx="7" fill="none" stroke="#ffffff" stroke-opacity="0.15"/>
+  <g>
+    <rect x="32" y="30" width="82" height="30" rx="15" fill="#343d4a" fill-opacity="0.9" stroke="#9ba8b8" stroke-opacity="0.7"/>
+    <text x="73" y="50" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="0.5" fill="#dce4ef" font-family="'Microsoft YaHei', 'Segoe UI', sans-serif">已下架</text>
+    <rect x="374" y="30" width="74" height="30" rx="15" fill="#080b12" fill-opacity="0.64" stroke="#ffffff" stroke-opacity="0.24"/>
+    <text x="411" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd58a" font-family="Georgia, 'Times New Roman', serif">★ 9.7</text>
   </g>
-
-  <path d="M188 0 H212 L318 360 H82 Z" fill="url(#beam)"/>
-  <g opacity="0.75" stroke="#c8d7e8" stroke-width="0.8" stroke-opacity="0.18">
-    <path d="M64 24 L34 88"/><path d="M112 46 L70 132"/><path d="M328 28 L290 106"/>
-    <path d="M348 140 L308 230"/><path d="M30 210 L6 274"/>
-  </g>
-
-  <g fill="#050a11">
-    <circle cx="200" cy="286" r="13"/>
-    <path d="M176 360 C178 332 187 315 200 315 C213 315 222 332 224 360 Z"/>
-    <path d="M181 332 L149 313 M219 332 L251 313" fill="none" stroke="#050a11" stroke-width="8" stroke-linecap="round"/>
-  </g>
-
-  <g fill="#0a1017" fill-opacity="0.92">
-    <rect x="88" y="0" width="6" height="360"/><rect x="120" y="0" width="6" height="360"/>
-    <rect x="152" y="0" width="6" height="360"/><rect x="184" y="0" width="6" height="360"/>
-    <rect x="216" y="0" width="6" height="360"/><rect x="248" y="0" width="6" height="360"/>
-    <rect x="280" y="0" width="6" height="360"/><rect x="312" y="0" width="6" height="360"/>
-  </g>
-
-  <text x="32" y="36" fill="#e8c589" font-size="10" letter-spacing="3" font-family="'Segoe UI', sans-serif">CINEMA SELECTION</text>
-  <text x="368" y="36" text-anchor="end" fill="#b9c3d0" font-size="10" letter-spacing="2" font-family="'Segoe UI', sans-serif">1994</text>
-
-  <text x="32" y="448" fill="#f8efdf" font-size="46" font-weight="700" letter-spacing="2" font-family="'Noto Serif SC', 'Songti SC', 'SimSun', serif">肖申克的救赎</text>
-  <text x="34" y="477" fill="#e8c589" font-size="10" letter-spacing="2.2" font-family="Georgia, serif">THE SHAWSHANK REDEMPTION</text>
-  <text x="32" y="514" fill="#d4dbe6" font-size="15" letter-spacing="1">希望让人自由</text>
-  <line x1="32" y1="535" x2="368" y2="535" stroke="#ffffff" stroke-opacity="0.16"/>
-  <text x="32" y="560" fill="#98a5b8" font-size="11">导演 弗兰克·德拉邦特</text>
-  <text x="368" y="560" text-anchor="end" fill="#98a5b8" font-size="11">剧情 / 犯罪</text>
+  <text x="36" y="489" fill="#d8b775" font-size="12" letter-spacing="2.5" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif">THE SHAWSHANK REDEMPTION</text>
+  <text x="36" y="548" fill="#fbf1df" font-size="48" font-weight="700" letter-spacing="2" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif">肖申克的救赎</text>
+  <text x="36" y="582" fill="#d8c7a6" font-size="15" letter-spacing="1.2" font-family="'Microsoft YaHei', 'Segoe UI', sans-serif">希望是件好东西</text>
+  <line x1="36" y1="602" x2="444" y2="602" stroke="#ffffff" stroke-opacity="0.18"/>
+  <text x="36" y="626" fill="#b9c2d0" font-size="11.5" font-family="'Microsoft YaHei', 'Segoe UI', sans-serif">导演 弗兰克·德拉邦特</text>
+  <text x="444" y="626" text-anchor="end" fill="#ffd58a" font-size="11.5" font-family="'Segoe UI', sans-serif">★ 9.7 / 10</text>
+  <text x="36" y="649" fill="#95a2b4" font-size="11.5" font-family="'Microsoft YaHei', 'Segoe UI', sans-serif">剧情 / 犯罪</text>
+  <text x="444" y="649" text-anchor="end" fill="#95a2b4" font-size="11.5" font-family="'Segoe UI', sans-serif">1994</text>
+  <text x="240" y="684" text-anchor="middle" fill="#d8b775" fill-opacity="0.68" font-size="8.5" letter-spacing="3.4" font-family="'Segoe UI', sans-serif">CINEMA SELECTION</text>
 </svg>

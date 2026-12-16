@@ -126,14 +126,15 @@ users 1 ─── N orders 1 ─── N order_seats N ─── 1 showtimes N �
 | V1 | `V1__create_core_tables.sql` | 创建 6 张核心表、索引、外键与检查约束 |
 | V2 | `V2__seed_cinema_data.sql` | 写入默认账号、8 部电影、3 个影厅和 9 个未来场次 |
 | V3 | `V3__order_ticket_workflow.sql` | 订单状态改为英文状态码，增加退款时间，增加订单座位占用键与唯一约束 |
+| V4 | `V4__expand_cinema_data.sql` | 扩充至 16 部电影、12 个账号、12 个未来场次和 8 笔演示订单 |
 
 后端启动时会自动执行 `validate` 和 `migrate`。已执行过的迁移不能再修改；后续结构变更必须新增版本文件，例如 `V4__...sql`。
 
-第六阶段不新增数据库迁移，后台统计、订单监控与用户状态管理均复用现有 `users`、`orders`、`order_seats` 等表及 V3 的唯一约束。
+V4 仅进行数据扩充，不改变表结构；后台统计、订单监控与用户状态管理继续复用现有 `users`、`orders`、`order_seats` 等表及 V3 的唯一约束。
 
 ## 5. 种子数据
 
-### 5.1 电影（8 部）
+### 5.1 电影（16 部）
 
 | ID | 片名 | 状态 | 导演 | 时长（分钟） | 评分 |
 | --- | --- | --- | --- | --- | --- |
@@ -145,8 +146,16 @@ users 1 ─── N orders 1 ─── N order_seats N ─── 1 showtimes N �
 | 6 | 热辣滚烫 | 已下架 | 贾玲 | 129 | 7.5 |
 | 7 | 封神第一部 | 热映 | 乌尔善 | 148 | 7.7 |
 | 8 | 消失的她 | 热映 | 崔睿、刘翔 | 121 | 6.2 |
+| 9 | 流浪地球 | 已下架 | 郭帆 | 125 | 7.9 |
+| 10 | 满江红 | 热映 | 张艺谋 | 159 | 7.0 |
+| 11 | 孤注一掷 | 热映 | 申奥 | 130 | 7.0 |
+| 12 | 长安三万里 | 热映 | 谢君伟、邹靖 | 168 | 8.3 |
+| 13 | 人生大事 | 已下架 | 刘江江 | 112 | 7.3 |
+| 14 | 误杀 | 已下架 | 柯汶利 | 112 | 7.5 |
+| 15 | 第二十条 | 热映 | 张艺谋 | 141 | 7.5 |
+| 16 | 爱情神话 | 已下架 | 邵艺辉 | 112 | 8.1 |
 
-海报地址为 `/posters/*.svg`，对应文件位于 `frontend/public/posters/`，本地可直接访问。
+16 部影片的海报均为本地主题 SVG，包含片名、导演、类型、评分、状态标签、电影场景与胶片边框；文件位于 `frontend/public/posters/`，不依赖外部图片。
 
 ### 5.2 影厅（3 个）
 
@@ -156,30 +165,32 @@ users 1 ─── N orders 1 ─── N order_seats N ─── 1 showtimes N �
 | 2 | 2号杜比厅 | 杜比 | 6 行 × 8 列，共 48 座 |
 | 3 | 3号普通厅 | 普通 | 6 行 × 8 列，共 48 座 |
 
-### 5.3 未来场次（9 个）
+### 5.3 场次（21 个）
 
-迁移执行时以 `CURRENT_DATE` 为基准，在之后 1～4 天生成 9 个场次；票价 42～88 元，状态均为 `ON_SALE`。同一影厅没有时间重叠。
+V2 以迁移执行日 `CURRENT_DATE` 为基准，在之后 1～4 天生成 9 个基础场次；V4 在之后 5～7 天追加 12 个场次，覆盖三个影厅和 8 部新扩充电影。票价 42～88 元，状态均为 `ON_SALE`，同一影厅没有时间重叠。全新数据库初始化时 21 个场次均在未来；当前演示库中有 18 个未来场次。
 
-```text
-1号IMAX厅：流浪地球2、封神第一部、哪吒之魔童闹海
-2号杜比厅：哪吒之魔童闹海、流浪地球2、消失的她
-3号普通厅：封神第一部、消失的她、流浪地球2
-```
-
-### 5.4 默认账号
+### 5.4 默认账号（12 个）
 
 | 账号 | 昵称 | 角色 | 状态 | 密码 |
 | --- | --- | --- | --- | --- |
 | `admin01` | 票务管理员 | ADMIN | ACTIVE | `Test@1234` |
+| `admin02` | 运营管理员 | ADMIN | ACTIVE | `Test@1234` |
 | `2024001` | 林知夏 | USER | ACTIVE | `Test@1234` |
 | `2024002` | 周予安 | USER | ACTIVE | `Test@1234` |
 | `2024003` | 陈星野 | USER | ACTIVE | `Test@1234` |
+| `2024004` | 苏明月 | USER | ACTIVE | `Test@1234` |
+| `2024005` | 顾景行 | USER | ACTIVE | `Test@1234` |
+| `2024006` | 许嘉宁 | USER | ACTIVE | `Test@1234` |
+| `2024007` | 沈清和 | USER | ACTIVE | `Test@1234` |
+| `2024008` | 方若溪 | USER | ACTIVE | `Test@1234` |
+| `2024009` | 江予辰 | USER | ACTIVE | `Test@1234` |
+| `2024010` | 唐知遥 | USER | ACTIVE | `Test@1234` |
 
-密码在数据库中只保存 60 位 BCrypt 哈希（cost=10，前缀 `$2a$10$`），不保存明文。默认密码仅用于课程演示，不应作为生产环境密码。
+12 个账号的密码在数据库中只保存 60 位 BCrypt 哈希（cost=10，前缀 `$2a$10$`），不保存明文。默认密码仅用于课程演示，不应作为生产环境密码。
 
 ### 5.5 订单与订单座位
 
-`orders` 和 `order_seats` 表已创建，但不预置种子订单；用户完成选座下单后会产生真实订单数据。交易接口与状态机说明见 [docs/ORDERS.md](./ORDERS.md)。
+`orders` 和 `order_seats` 表由 V4 预置 8 笔演示订单和 16 条订单座位记录：待支付 2 笔、已支付已出票 3 笔、已取消 2 笔、已退款 1 笔。待支付/已支付订单的 `occupancy_key` 非空，取消/退款订单的 `occupancy_key` 为 NULL；全部演示订单使用第 6 排 1、2 座，保留足够的空闲座位用于现场下单。交易接口与状态机说明见 [docs/ORDERS.md](./ORDERS.md)。
 
 ## 6. 本地数据库配置
 
@@ -211,13 +222,13 @@ mvn spring-boot:run
 
 启动后端后，日志中应出现：
 
-V3 迁移完成后的启动日志应包含版本 v3；例如已有 V1/V2 的数据库会显示：
+V4 迁移完成后的启动日志应包含版本 v4；例如已有 V1/V2/V3 的数据库会显示：
 
 ```text
-Successfully applied 1 migration to schema `movie_ticket`, now at version v3
+Successfully applied 1 migration to schema `movie_ticket`, now at version v4
 ```
 
-全新数据库首次启动则会一次性应用 V1、V2、V3 三条迁移，最终版本同样为 v3。
+全新数据库首次启动则会一次性应用 V1、V2、V3、V4 四条迁移，最终版本同样为 v4。
 
 健康检查仍应返回：
 
@@ -250,10 +261,11 @@ PowerShell 可使用：
 脚本会输出并检查：
 
 - 数据库字符集为 `utf8mb4`，6 张核心业务表存在；
-- Flyway 版本 V1、V2、V3 均执行成功；
-- 行数：users=4、movies=8、halls=3、showtimes=9、orders=0、order_seats=0；
-- 未来场次数量不少于 6（当前为 9）；
-- 4 个账号的哈希均为 60 位、`$2a$10$` 前缀；
+- Flyway 版本 V1、V2、V3、V4 均执行成功；
+- 行数：users=12、movies=16、halls=3、showtimes=21、orders=8、order_seats=16；
+- 未来场次数量不少于 12（全新初始化时为 21，当前演示库为 18）；
+- 12 个账号的哈希均为 60 位、`$2a$10$` 前缀；
+- 演示订单状态分布为：待支付 2 笔、已支付已出票 3 笔、已取消 2 笔、已退款 1 笔；已支付订单 3 笔、已出票 6 张、票房收入 396.00 元；
 - 订单座位存在唯一索引 `uk_order_seats_active_seat (occupancy_key)` 与索引 `idx_order_seats_showtime_active (showtime_id, occupancy_key)`；
 - 不存在重复有效占用座位、同厅重叠场次。
 
@@ -265,5 +277,7 @@ SELECT COUNT(*) FROM movies;
 SELECT COUNT(*) FROM halls;
 SELECT COUNT(*) FROM showtimes WHERE start_time > NOW();
 SELECT username, role, status FROM users ORDER BY id;
+SELECT status, COUNT(*) FROM orders GROUP BY status;
+SELECT COUNT(*) FROM order_seats WHERE occupancy_key IS NOT NULL;
 SHOW INDEX FROM order_seats WHERE Key_name = 'uk_order_seats_active_seat';
 ```

@@ -1,57 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600" role="img" aria-label="消失的她 主题海报">
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="720" viewBox="0 0 480 720" role="img" aria-label="消失的她 主题电影海报，热映，评分 6.2">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#04101a"/>
-      <stop offset="0.52" stop-color="#0a3442"/>
-      <stop offset="1" stop-color="#041019"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.72" y2="1">
+      <stop offset="0" stop-color="#020a10"/>
+      <stop offset="0.55" stop-color="#06232c"/>
+      <stop offset="1" stop-color="#0c3e47"/>
     </linearGradient>
-    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#06141f" stop-opacity="0.95"/>
-      <stop offset="0.75" stop-color="#06141f" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#06141f" stop-opacity="0"/>
+    <radialGradient id="vignette" cx="50%" cy="36%" r="80%">
+      <stop offset="0.42" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.62"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#04060b" stop-opacity="0"/>
+      <stop offset="0.42" stop-color="#04060b" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#04060b" stop-opacity="0.97"/>
     </linearGradient>
-    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#b7eff4" stop-opacity="0.3"/>
-      <stop offset="1" stop-color="#b7eff4" stop-opacity="0"/>
-    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.86" numOctaves="2" seed="17" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix in="noise" type="saturate" values="0" result="mono"/>
+      <feComponentTransfer in="mono">
+        <feFuncA type="linear" slope="0.6"/>
+      </feComponentTransfer>
+    </filter>
+
+      <linearGradient id="waterDepth" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0b5660" stop-opacity="0.5"/>
+        <stop offset="0.55" stop-color="#06262e" stop-opacity="0.2"/>
+        <stop offset="1" stop-color="#011015" stop-opacity="0.95"/>
+      </linearGradient>
+      <radialGradient id="diverGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#7ee0df" stop-opacity="0.32"/>
+        <stop offset="1" stop-color="#7ee0df" stop-opacity="0"/>
+      </radialGradient>
+
   </defs>
+  <rect width="480" height="720" fill="url(#bg)"/>
 
-  <rect width="400" height="600" fill="url(#bg)"/>
-  <path d="M152 0 H248 L334 360 H66 Z" fill="url(#light)"/>
-  <path d="M182 0 H218 L256 340 H146 Z" fill="url(#light)" opacity="0.6"/>
+      <circle cx="124.7" cy="138.0" r="1.24" fill="#bfe8ef" opacity="0.78"/><circle cx="18.5" cy="39.5" r="1.31" fill="#bfe8ef" opacity="0.54"/><circle cx="258.9" cy="14.6" r="1.09" fill="#bfe8ef" opacity="0.53"/><circle cx="97.1" cy="160.8" r="1.71" fill="#bfe8ef" opacity="0.79"/><circle cx="24.1" cy="40.6" r="1.26" fill="#bfe8ef" opacity="0.66"/><circle cx="327.0" cy="148.6" r="0.83" fill="#bfe8ef" opacity="0.59"/><circle cx="83.4" cy="36.7" r="1.18" fill="#bfe8ef" opacity="0.46"/><circle cx="410.0" cy="134.2" r="0.70" fill="#bfe8ef" opacity="0.51"/><circle cx="63.8" cy="62.4" r="0.76" fill="#bfe8ef" opacity="0.77"/><circle cx="413.1" cy="53.5" r="1.51" fill="#bfe8ef" opacity="0.52"/><circle cx="435.8" cy="60.0" r="1.44" fill="#bfe8ef" opacity="0.68"/><circle cx="442.6" cy="18.7" r="0.87" fill="#bfe8ef" opacity="0.63"/><circle cx="222.8" cy="19.9" r="1.62" fill="#bfe8ef" opacity="0.59"/><circle cx="469.2" cy="21.9" r="0.98" fill="#bfe8ef" opacity="0.64"/><circle cx="141.2" cy="156.2" r="1.36" fill="#bfe8ef" opacity="0.72"/><circle cx="302.3" cy="158.0" r="0.61" fill="#bfe8ef" opacity="0.78"/>
+      <rect width="480" height="470" fill="url(#waterDepth)"/>
+      <circle cx="250" cy="240" r="190" fill="url(#diverGlow)"/>
+      <g fill="#8ce2e2" opacity="0.08">
+        <path d="M150 0 L198 0 L330 430 L230 430 Z"/>
+        <path d="M236 0 L262 0 L392 405 L330 420 Z"/>
+        <path d="M60 0 L82 0 L210 430 L154 430 Z"/>
+      </g>
+      <circle cx="149.0" cy="397.8" r="6.3" fill="none" stroke="#9de1df" stroke-opacity="0.44" stroke-width="1"/><circle cx="191.2" cy="315.6" r="4.0" fill="none" stroke="#9de1df" stroke-opacity="0.25" stroke-width="1"/><circle cx="261.6" cy="152.3" r="3.4" fill="none" stroke="#9de1df" stroke-opacity="0.40" stroke-width="1"/><circle cx="109.3" cy="353.4" r="3.5" fill="none" stroke="#9de1df" stroke-opacity="0.40" stroke-width="1"/><circle cx="185.5" cy="173.5" r="2.5" fill="none" stroke="#9de1df" stroke-opacity="0.29" stroke-width="1"/><circle cx="74.1" cy="400.0" r="4.6" fill="none" stroke="#9de1df" stroke-opacity="0.37" stroke-width="1"/><circle cx="205.2" cy="120.9" r="5.2" fill="none" stroke="#9de1df" stroke-opacity="0.42" stroke-width="1"/><circle cx="230.1" cy="97.5" r="3.3" fill="none" stroke="#9de1df" stroke-opacity="0.38" stroke-width="1"/><circle cx="72.6" cy="269.7" r="1.6" fill="none" stroke="#9de1df" stroke-opacity="0.37" stroke-width="1"/><circle cx="268.0" cy="387.1" r="4.4" fill="none" stroke="#9de1df" stroke-opacity="0.38" stroke-width="1"/><circle cx="191.7" cy="130.9" r="5.7" fill="none" stroke="#9de1df" stroke-opacity="0.40" stroke-width="1"/><circle cx="99.4" cy="123.6" r="2.0" fill="none" stroke="#9de1df" stroke-opacity="0.19" stroke-width="1"/><circle cx="72.7" cy="345.8" r="2.8" fill="none" stroke="#9de1df" stroke-opacity="0.24" stroke-width="1"/><circle cx="79.8" cy="304.6" r="6.4" fill="none" stroke="#9de1df" stroke-opacity="0.30" stroke-width="1"/><circle cx="135.3" cy="104.9" r="2.9" fill="none" stroke="#9de1df" stroke-opacity="0.18" stroke-width="1"/><circle cx="401.0" cy="104.5" r="2.1" fill="none" stroke="#9de1df" stroke-opacity="0.21" stroke-width="1"/><circle cx="399.5" cy="320.9" r="1.8" fill="none" stroke="#9de1df" stroke-opacity="0.21" stroke-width="1"/><circle cx="412.2" cy="212.0" r="2.9" fill="none" stroke="#9de1df" stroke-opacity="0.24" stroke-width="1"/><circle cx="246.2" cy="156.8" r="2.4" fill="none" stroke="#9de1df" stroke-opacity="0.32" stroke-width="1"/><circle cx="149.1" cy="142.4" r="3.5" fill="none" stroke="#9de1df" stroke-opacity="0.16" stroke-width="1"/><circle cx="386.5" cy="237.5" r="3.2" fill="none" stroke="#9de1df" stroke-opacity="0.15" stroke-width="1"/><circle cx="272.9" cy="374.8" r="2.0" fill="none" stroke="#9de1df" stroke-opacity="0.14" stroke-width="1"/><circle cx="199.1" cy="146.6" r="3.9" fill="none" stroke="#9de1df" stroke-opacity="0.34" stroke-width="1"/><circle cx="417.1" cy="322.6" r="5.1" fill="none" stroke="#9de1df" stroke-opacity="0.35" stroke-width="1"/><circle cx="316.7" cy="126.7" r="6.3" fill="none" stroke="#9de1df" stroke-opacity="0.38" stroke-width="1"/><circle cx="123.3" cy="199.2" r="3.8" fill="none" stroke="#9de1df" stroke-opacity="0.38" stroke-width="1"/><circle cx="201.7" cy="164.8" r="3.0" fill="none" stroke="#9de1df" stroke-opacity="0.26" stroke-width="1"/><circle cx="86.2" cy="268.0" r="6.5" fill="none" stroke="#9de1df" stroke-opacity="0.17" stroke-width="1"/>
+      <g fill="#03141b">
+        <circle cx="258" cy="236" r="18"/>
+        <path d="M244 220 Q258 202 272 220 C286 236 280 258 268 268 C254 258 248 242 244 220Z"/>
+        <path d="M240 252 Q258 242 276 252 C290 296 306 336 316 400 C280 378 258 380 228 398 C226 340 232 292 240 252Z"/>
+        <path d="M233 258 C204 244 190 260 174 290" fill="none" stroke="#03141b" stroke-width="9" stroke-linecap="round"/>
+        <path d="M282 260 C300 248 318 256 334 278" fill="none" stroke="#03141b" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <path d="M230 268 C254 284 278 286 296 276" fill="none" stroke="#b13942" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+      <circle cx="258" cy="299" r="4" fill="#ffe4a8" opacity="0.8"/>
+      <g fill="#062b31" opacity="0.82">
+        <path d="M0 404 C34 372 56 384 66 420 L82 420 C80 380 102 350 122 410 L132 420 L172 420 L160 462 L0 462 Z"/>
+        <path d="M350 418 C368 370 392 386 406 426 C422 388 450 374 480 414 L480 470 L340 470 Z"/>
+      </g>
+      <g fill="#8be0de" opacity="0.25">
+        <path d="M94 334 C108 326 112 320 120 318 C134 324 136 338 126 344 C112 350 100 342 94 334 Z"/>
+        <path d="M394 350 C410 342 414 332 424 330 C436 338 438 350 428 356 C414 362 400 358 394 350 Z"/>
+      </g>
 
-  <g fill="none" stroke="#b8f2f4" stroke-width="1.4">
-    <circle cx="58" cy="98" r="7" stroke-opacity="0.4"/>
-    <circle cx="104" cy="164" r="3.5" stroke-opacity="0.52"/>
-    <circle cx="332" cy="104" r="10" stroke-opacity="0.28"/>
-    <circle cx="306" cy="198" r="4.5" stroke-opacity="0.45"/>
-    <circle cx="70" cy="254" r="5" stroke-opacity="0.3"/>
-    <circle cx="350" cy="268" r="2.8" stroke-opacity="0.55"/>
-    <circle cx="290" cy="56" r="2.5" stroke-opacity="0.45"/>
-    <circle cx="44" cy="192" r="1.8" stroke-opacity="0.4"/>
-    <circle cx="126" cy="304" r="2.2" stroke-opacity="0.35"/>
+  <rect x="0" y="300" width="480" height="420" fill="url(#fade)"/>
+  <rect width="480" height="720" fill="url(#vignette)"/>
+  <rect width="480" height="720" filter="url(#grain)" opacity="0.14" style="mix-blend-mode:soft-light"/>
+  <rect x="25" y="52" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="52" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="79" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="79" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="106" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="106" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="133" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="133" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="160" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="160" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="187" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="187" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="214" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="214" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="241" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="241" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="268" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="268" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="295" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="295" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="322" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="322" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="349" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="349" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="376" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="376" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="403" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="403" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="430" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="430" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="457" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="457" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="484" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="484" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="511" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="511" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="538" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="538" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="565" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="565" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="592" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="592" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="619" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="619" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="25" y="646" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/><rect x="449" y="646" width="6" height="11" rx="2" fill="#f8ecd4" opacity="0.18"/>
+  <rect x="12" y="12" width="456" height="696" rx="10" fill="none" stroke="#8ccfd4" stroke-opacity="0.58" stroke-width="1.2"/>
+  <rect x="20" y="20" width="440" height="680" rx="7" fill="none" stroke="#ffffff" stroke-opacity="0.15"/>
+  <g>
+    <rect x="32" y="30" width="66" height="30" rx="15" fill="#9f3227" fill-opacity="0.9" stroke="#edb86b" stroke-opacity="0.7"/>
+    <text x="65" y="50" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="0.5" fill="#fff3e2" font-family="'Microsoft YaHei', 'Segoe UI', sans-serif">热映</text>
+    <rect x="374" y="30" width="74" height="30" rx="15" fill="#080b12" fill-opacity="0.64" stroke="#ffffff" stroke-opacity="0.24"/>
+    <text x="411" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd58a" font-family="Georgia, 'Times New Roman', serif">★ 6.2</text>
   </g>
-  <circle cx="318" cy="142" r="26" fill="#8fe4e8" fill-opacity="0.08"/>
-  <circle cx="318" cy="142" r="8" fill="#bff4f4" fill-opacity="0.22"/>
-
-  <g fill="url(#shade)">
-    <circle cx="205" cy="190" r="24"/>
-    <path d="M181 226 C186 214 195 208 205 208 C215 208 224 214 229 226 C237 250 239 282 247 324 C230 340 214 348 205 348 C196 348 180 340 163 324 C171 282 173 250 181 226Z"/>
-    <path d="M182 197 C160 205 166 238 142 258 C160 252 176 240 186 220Z"/>
-  </g>
-  <g fill="none" stroke="#b7eff4" stroke-opacity="0.28" stroke-width="1.2">
-    <path d="M131 126 C168 112 234 112 273 127"/>
-    <path d="M106 138 C154 121 242 121 294 138"/>
-  </g>
-  <path d="M0 360 V600 H400 V360 Z" fill="#041019" fill-opacity="0.28"/>
-
-  <text x="32" y="36" fill="#9ad8dd" font-size="10" letter-spacing="3" font-family="'Segoe UI', sans-serif">CINEMA SELECTION</text>
-  <text x="368" y="36" text-anchor="end" fill="#9bbbc2" font-size="10" letter-spacing="2" font-family="'Segoe UI', sans-serif">2023</text>
-
-  <text x="32" y="446" fill="#f2f4ee" font-size="64" font-weight="700" letter-spacing="3" font-family="'Noto Serif SC', 'Songti SC', 'SimSun', serif">消失的她</text>
-  <text x="34" y="478" fill="#a9dadd" font-size="13" letter-spacing="3.6" font-family="Georgia, serif">LOST IN THE STARS</text>
-  <text x="32" y="515" fill="#c9dadd" font-size="15" letter-spacing="1">她，究竟去了哪里？</text>
-  <line x1="32" y1="537" x2="368" y2="537" stroke="#ffffff" stroke-opacity="0.16"/>
-  <text x="32" y="561" fill="#91aab0" font-size="11">导演 崔睿 / 刘翔</text>
-  <text x="368" y="561" text-anchor="end" fill="#91aab0" font-size="11">悬疑 / 犯罪 / 剧情</text>
+  <text x="36" y="489" fill="#8ccfd4" font-size="12" letter-spacing="2.5" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif">LOST IN THE STARS</text>
+  <text x="36" y="548" fill="#fbf1df" font-size="56" font-weight="700" letter-spacing="2" font-family="'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif">消失的她</text>
+  <text x="36" y="582" fill="#d8c7a6" font-size="15" letter-spacing="1.2" font-family="'Microsoft YaHei', 'Segoe UI', sans-serif">她，究竟在哪里</text>
+  <line x1="36" y1="602" x2="444" y2="602" stroke="#ffffff" stroke-opacity="0.18"/>
+  <text x="36" y="626" fill="#b9c2d0" font-size="11.5" font-family="'Microsoft YaHei', 'Segoe UI', sans-serif">导演 崔睿、刘翔</text>
+  <text x="444" y="626" text-anchor="end" fill="#ffd58a" font-size="11.5" font-family="'Segoe UI', sans-serif">★ 6.2 / 10</text>
+  <text x="36" y="649" fill="#95a2b4" font-size="11.5" font-family="'Microsoft YaHei', 'Segoe UI', sans-serif">悬疑 / 犯罪 / 剧情</text>
+  <text x="444" y="649" text-anchor="end" fill="#95a2b4" font-size="11.5" font-family="'Segoe UI', sans-serif">2023</text>
+  <text x="240" y="684" text-anchor="middle" fill="#8ccfd4" fill-opacity="0.68" font-size="8.5" letter-spacing="3.4" font-family="'Segoe UI', sans-serif">CINEMA SELECTION</text>
 </svg>

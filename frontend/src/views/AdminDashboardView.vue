@@ -130,9 +130,36 @@ const statusDistribution = computed(() => [
 const totalOrders = computed(() =>
   statusDistribution.value.reduce((sum, item) => sum + item.count, 0),
 )
-const maxOrderCount = computed(() =>
-  Math.max(...statusDistribution.value.map((item) => item.count), 0),
-)
+const statusColors = {
+  pending: '#f0c36d',
+  paid: '#7ed6a5',
+  cancelled: '#7f8b9e',
+  refunded: '#69b7e8',
+}
+const statusDonutStyle = computed(() => {
+  const total = totalOrders.value
+  if (!total) {
+    return {}
+  }
+  let cursor = 0
+  const stops = []
+  for (const item of statusDistribution.value) {
+    if (!item.count) {
+      continue
+    }
+    const start = (cursor / total) * 100
+    cursor += item.count
+    const end = (cursor / total) * 100
+    stops.push(`${statusColors[item.tone]} ${start}% ${end}%`)
+  }
+  return { background: `conic-gradient(${stops.join(', ')})` }
+})
+
+function statusPercent(item) {
+  return totalOrders.value
+    ? ((item.count / totalOrders.value) * 100).toFixed(1).replace(/\.0$/, '')
+    : '0'
+}
 
 onMounted(loadStats)
 </script>
@@ -216,23 +243,24 @@ onMounted(loadStats)
             <header class="panel-header">
               <div>
                 <p class="panel-eyebrow">ORDER STATUS</p>
-                <h2 id="order-status-title">订单状态分布</h2>
+                <h2 id="order-status-title">订单状态占比</h2>
               </div>
               <span class="panel-note">共 {{ formatCount(totalOrders) }} 笔订单</span>
             </header>
 
-            <div v-if="totalOrders > 0" class="status-bars">
-              <div v-for="item in statusDistribution" :key="item.key" class="status-row">
-                <div class="status-row__head">
-                  <span class="order-status" :class="`is-${item.tone}`">{{ item.label }}</span>
-                  <strong>{{ formatCount(item.count) }} 笔</strong>
+            <div v-if="totalOrders > 0" class="status-chart">
+              <div class="status-donut" :style="statusDonutStyle" role="img" aria-label="订单状态占比">
+                <div class="status-donut__center">
+                  <strong>{{ formatCount(totalOrders) }}</strong>
+                  <span>订单总数</span>
                 </div>
-                <div class="chart-track">
-                  <span
-                    class="chart-fill"
-                    :class="`chart-fill--${item.tone}`"
-                    :style="{ width: barWidth(item.count, maxOrderCount, 4) }"
-                  ></span>
+              </div>
+              <div class="status-legend">
+                <div v-for="item in statusDistribution" :key="item.key" class="status-legend__row">
+                  <span class="status-legend__dot" :class="`is-${item.tone}`"></span>
+                  <span class="status-legend__label">{{ item.label }}</span>
+                  <strong>{{ formatCount(item.count) }} 笔</strong>
+                  <em>{{ statusPercent(item) }}%</em>
                 </div>
               </div>
             </div>
@@ -397,8 +425,7 @@ onMounted(loadStats)
   color: var(--faint);
 }
 
-.chart-list,
-.status-bars {
+.chart-list {
   display: flex;
   flex-direction: column;
   gap: 17px;
@@ -456,32 +483,120 @@ onMounted(loadStats)
   transition: width 0.45s ease;
 }
 
-.chart-fill--pending {
-  background: linear-gradient(90deg, #b88a3c, #ffd58a);
-}
-
-.chart-fill--paid {
-  background: linear-gradient(90deg, #4d9b74, #8fe3b0);
-}
-
-.chart-fill--cancelled {
-  background: linear-gradient(90deg, #596372, #aab3c1);
-}
-
-.chart-fill--refunded {
-  background: linear-gradient(90deg, #4d84b5, #9fdcff);
-}
-
-.status-row__head {
+.status-chart {
   display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+}
+
+.status-donut {
+  position: relative;
+  flex: 0 0 auto;
+  width: 158px;
+  height: 158px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 16px 40px rgba(0, 0, 0, 0.25);
+}
+
+.status-donut::after {
+  position: absolute;
+  inset: 27px;
+  content: '';
+  background: linear-gradient(160deg, #18202d, #0c1119);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+}
+
+.status-donut__center {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-donut__center strong {
+  font-family: Georgia, serif;
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1;
+  color: #f7efdf;
+}
+
+.status-donut__center span {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+
+.status-legend {
+  display: flex;
+  flex: 1 1 210px;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.status-legend__row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto 44px;
   gap: 10px;
   align-items: center;
-  justify-content: space-between;
+  font-size: 13px;
 }
 
-.status-row__head strong {
+.status-legend__dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.status-legend__dot.is-pending {
+  color: rgba(240, 195, 106, 0.35);
+  background: #f0c36d;
+}
+
+.status-legend__dot.is-paid {
+  color: rgba(126, 214, 165, 0.35);
+  background: #7ed6a5;
+}
+
+.status-legend__dot.is-cancelled {
+  color: rgba(127, 139, 158, 0.35);
+  background: #7f8b9e;
+}
+
+.status-legend__dot.is-refunded {
+  color: rgba(105, 183, 232, 0.35);
+  background: #69b7e8;
+}
+
+.status-legend__label {
+  color: #dfe6ef;
+}
+
+.status-legend__row strong {
   font-size: 13px;
-  color: #e4e9f1;
+  font-weight: 600;
+  color: #f1e7d4;
+  white-space: nowrap;
+}
+
+.status-legend__row em {
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-style: normal;
+  color: #ffd58a;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .dashboard-empty {
@@ -539,6 +654,14 @@ onMounted(loadStats)
 
   .chart-meta {
     display: none;
+  }
+
+  .status-chart {
+    align-items: flex-start;
+  }
+
+  .status-donut {
+    margin: 0 auto;
   }
 }
 

@@ -15,18 +15,39 @@ FROM information_schema.tables
 WHERE table_schema = 'movie_ticket'
   AND table_name IN ('users', 'movies', 'halls', 'showtimes', 'orders', 'order_seats');
 
--- 期望：V1、V2、V3 三条成功记录
+-- 期望：V1、V2、V3、V4 四条成功记录
 SELECT installed_rank, version, description, success
 FROM flyway_schema_history
 ORDER BY installed_rank;
 
--- 期望：users=4, movies=8, halls=3, showtimes=9, orders=0, order_seats=0
+-- 期望：users=12, movies=16, halls=3, showtimes=21, orders=8, order_seats=16
 SELECT 'users' AS table_name, COUNT(*) AS row_count FROM users
 UNION ALL SELECT 'movies', COUNT(*) FROM movies
 UNION ALL SELECT 'halls', COUNT(*) FROM halls
 UNION ALL SELECT 'showtimes', COUNT(*) FROM showtimes
 UNION ALL SELECT 'orders', COUNT(*) FROM orders
 UNION ALL SELECT 'order_seats', COUNT(*) FROM order_seats;
+
+-- 期望：待支付 2、已支付已出票 3、已取消 2、已退款 1
+SELECT status, COUNT(*) AS order_count, SUM(total_amount) AS total_amount
+FROM orders
+GROUP BY status
+ORDER BY FIELD(status, 'PENDING_PAYMENT', 'PAID', 'CANCELLED', 'REFUNDED');
+
+-- 期望：已支付订单 3、已支付金额 396.00、已出票 6 张
+SELECT COUNT(*) AS paid_orders, SUM(total_amount) AS paid_revenue
+FROM orders
+WHERE status = 'PAID';
+
+SELECT COUNT(*) AS paid_tickets
+FROM order_seats os
+JOIN orders o ON o.id = os.order_id
+WHERE o.status = 'PAID';
+
+-- 期望：10（2 笔待支付 + 3 笔已支付，每笔 2 个有效占用座位）
+SELECT COUNT(*) AS active_occupancy_keys
+FROM order_seats
+WHERE occupancy_key IS NOT NULL;
 
 SELECT id, title, status, rating, release_date, duration_minutes, poster_url
 FROM movies
@@ -36,7 +57,7 @@ SELECT id, name, type, row_count, column_count
 FROM halls
 ORDER BY id;
 
--- 期望：>= 6（当前执行迁移时为 9）
+-- 期望：>= 12（全新初始化时为 21，当前演示库为 18）
 SELECT COUNT(*) AS future_showtime_count
 FROM showtimes
 WHERE start_time > NOW();
