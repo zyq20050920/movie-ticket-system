@@ -127,10 +127,11 @@ users 1 ─── N orders 1 ─── N order_seats N ─── 1 showtimes N �
 | V2 | `V2__seed_cinema_data.sql` | 写入默认账号、8 部电影、3 个影厅和 9 个未来场次 |
 | V3 | `V3__order_ticket_workflow.sql` | 订单状态改为英文状态码，增加退款时间，增加订单座位占用键与唯一约束 |
 | V4 | `V4__expand_cinema_data.sql` | 扩充至 16 部电影、12 个账号、12 个未来场次和 8 笔演示订单 |
+| V5 | `V5__real_movie_posters.sql` | 将 16 部电影的 `poster_url` 更新为本地真实电影海报 JPG |
 
-后端启动时会自动执行 `validate` 和 `migrate`。已执行过的迁移不能再修改；后续结构变更必须新增版本文件，例如 `V4__...sql`。
+后端启动时会自动执行 `validate` 和 `migrate`。已执行过的迁移不能再修改；后续结构变更必须新增版本文件，例如 `V6__...sql`。
 
-V4 仅进行数据扩充，不改变表结构；后台统计、订单监控与用户状态管理继续复用现有 `users`、`orders`、`order_seats` 等表及 V3 的唯一约束。
+V4 仅进行数据扩充，V5 只更新海报地址，均不改变表结构；后台统计、订单监控与用户状态管理继续复用现有 `users`、`orders`、`order_seats` 等表及 V3 的唯一约束。
 
 ## 5. 种子数据
 
@@ -155,7 +156,7 @@ V4 仅进行数据扩充，不改变表结构；后台统计、订单监控与�
 | 15 | 第二十条 | 热映 | 张艺谋 | 141 | 7.5 |
 | 16 | 爱情神话 | 已下架 | 邵艺辉 | 112 | 8.1 |
 
-16 部影片的海报均为本地主题 SVG，包含片名、导演、类型、评分、状态标签、电影场景与胶片边框；文件位于 `frontend/public/posters/`，不依赖外部图片。
+16 部影片的展示海报为本地真实电影海报 JPG，文件位于 `frontend/public/posters/`，页面运行时不请求外网图片。海报来源、替换方式和版权说明见 [docs/POSTERS.md](./POSTERS.md)。
 
 ### 5.2 影厅（3 个）
 
@@ -222,13 +223,13 @@ mvn spring-boot:run
 
 启动后端后，日志中应出现：
 
-V4 迁移完成后的启动日志应包含版本 v4；例如已有 V1/V2/V3 的数据库会显示：
+V5 迁移完成后的启动日志应包含版本 v5；例如已有 V1–V4 的数据库会显示：
 
 ```text
-Successfully applied 1 migration to schema `movie_ticket`, now at version v4
+Successfully applied 1 migration to schema `movie_ticket`, now at version v5
 ```
 
-全新数据库首次启动则会一次性应用 V1、V2、V3、V4 四条迁移，最终版本同样为 v4。
+全新数据库首次启动则会一次性应用 V1、V2、V3、V4、V5 五条迁移，最终版本同样为 v5。
 
 健康检查仍应返回：
 
@@ -261,8 +262,9 @@ PowerShell 可使用：
 脚本会输出并检查：
 
 - 数据库字符集为 `utf8mb4`，6 张核心业务表存在；
-- Flyway 版本 V1、V2、V3、V4 均执行成功；
+- Flyway 版本 V1、V2、V3、V4、V5 均执行成功；
 - 行数：users=12、movies=16、halls=3、showtimes=21、orders=8、order_seats=16；
+- 16 部电影的 `poster_url` 均为 `/posters/*.jpg`，本地真实海报文件存在；
 - 未来场次数量不少于 12（全新初始化时为 21，当前演示库为 18）；
 - 12 个账号的哈希均为 60 位、`$2a$10$` 前缀；
 - 演示订单状态分布为：待支付 2 笔、已支付已出票 3 笔、已取消 2 笔、已退款 1 笔；已支付订单 3 笔、已出票 6 张、票房收入 396.00 元；

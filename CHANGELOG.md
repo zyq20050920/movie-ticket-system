@@ -1,5 +1,14 @@
 # 更新日志
 
+## 海报修正（真实电影封面）
+
+### 变更
+
+- 将 16 张自制概念 SVG 海报替换为真实电影海报，并以本地 JPG 形式保存在 `frontend/public/posters/`。
+- 新增 `V5__real_movie_posters.sql`，把 16 部电影的海报地址更新为同名 JPG；页面不再显示概念 SVG。
+- 新增 [docs/POSTERS.md](./docs/POSTERS.md)，记录 16 张海报的来源页面、替换方式与版权说明。
+- 保留 `poster_url` 字段和后台“海报地址”编辑能力，仍可直接替换同名本地 JPG。
+
 ## 数据与界面扩充（feat(data-ui)）
 
 ### 新增

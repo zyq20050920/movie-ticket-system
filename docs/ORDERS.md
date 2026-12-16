@@ -93,7 +93,7 @@ MySQL 唯一索引允许多个 `NULL`，因此：
   "showtimeId": 1,
   "movieId": 1,
   "movieTitle": "流浪地球2",
-  "moviePosterUrl": "/posters/the-wandering-earth-2.svg",
+  "moviePosterUrl": "/posters/the-wandering-earth-2.jpg",
   "hallId": 1,
   "hallName": "1号IMAX厅",
   "hallType": "IMAX",
@@ -144,7 +144,7 @@ MySQL 唯一索引允许多个 `NULL`，因此：
   "showtimeId": 1,
   "movieId": 1,
   "movieTitle": "流浪地球2",
-  "moviePosterUrl": "/posters/the-wandering-earth-2.svg",
+  "moviePosterUrl": "/posters/the-wandering-earth-2.jpg",
   "hallId": 1,
   "hallName": "1号IMAX厅",
   "hallType": "IMAX",
@@ -295,4 +295,4 @@ MySQL 唯一索引允许多个 `NULL`，因此：
 - 演示订单使用 8 个不同用户、8 个不同未来场次，座位统一为 6 排 1、2 座；取消/退款订单的 `occupancy_key` 为 NULL，座位已释放；
 - 当前数据规模为 16 部电影、3 个影厅、21 个场次和 12 个账号，仍有充足的免费座位用于现场选座下单；
 - 已支付订单 3 笔、已出票 6 张、票房收入 396.00 元，与统计看板一致；
-- Flyway 迁移记录应包含 V1、V2、V3、V4 四条成功记录。
+- Flyway 迁移记录应包含 V1、V2、V3、V4、V5 五条成功记录。

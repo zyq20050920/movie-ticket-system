@@ -103,7 +103,7 @@ GET /api/movies?page=1&pageSize=6&keyword=地球&genre=科幻&status=热映
     "genre": "科幻/冒险/灾难",
     "durationMinutes": 173,
     "rating": 8.3,
-    "posterUrl": "/posters/the-wandering-earth-2.svg",
+    "posterUrl": "/posters/the-wandering-earth-2.jpg",
     "description": "太阳危机全面爆发后，人类启动移山计划，建造上万台行星发动机推动地球寻找新家园。中国航天员与科研人员再次肩负起拯救地球的使命。",
     "releaseDate": "2023-01-22",
     "status": "热映",
@@ -151,7 +151,7 @@ GET /api/movies?page=1&pageSize=6&keyword=地球&genre=科幻&status=热映
   "genre": "科幻/冒险/灾难",
   "durationMinutes": 120,
   "rating": 8.5,
-  "posterUrl": "/posters/interstellar.svg",
+  "posterUrl": "/posters/interstellar.jpg",
   "description": "影片简介",
   "releaseDate": "2027-01-15",
   "status": "即将上映"

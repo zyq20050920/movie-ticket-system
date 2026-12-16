@@ -15,7 +15,7 @@ FROM information_schema.tables
 WHERE table_schema = 'movie_ticket'
   AND table_name IN ('users', 'movies', 'halls', 'showtimes', 'orders', 'order_seats');
 
--- 期望：V1、V2、V3、V4 四条成功记录
+-- 期望：V1、V2、V3、V4、V5 五条成功记录
 SELECT installed_rank, version, description, success
 FROM flyway_schema_history
 ORDER BY installed_rank;
@@ -68,6 +68,11 @@ FROM showtimes s
 JOIN movies m ON m.id = s.movie_id
 JOIN halls h ON h.id = s.hall_id
 ORDER BY s.start_time, s.id;
+
+-- 期望：16（V5 后全部为本地真实电影海报 JPG）
+SELECT COUNT(*) AS local_jpg_poster_count
+FROM movies
+WHERE poster_url LIKE '/posters/%.jpg';
 
 -- 账号默认密码均为 Test@1234；BCrypt 哈希应为 60 位，前缀为 $2a$10$
 SELECT id, username, nickname, role, status,

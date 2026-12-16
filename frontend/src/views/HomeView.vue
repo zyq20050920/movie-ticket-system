@@ -197,7 +197,7 @@ onMounted(() => {
           <h1 id="plaza-hero-title">电影广场</h1>
           <p class="plaza-hero__slogan">把今晚，交给一场好电影。</p>
           <p class="plaza-hero__description">
-            从科幻、动画到悬疑、爱情，精选本地主题海报与未来场次。在线选座，模拟支付，轻松出票。
+            从科幻、动画到悬疑、爱情，精选真实电影海报与未来场次。在线选座，模拟支付，轻松出票。
           </p>
           <div class="plaza-hero__chips">
             <span>
@@ -219,17 +219,17 @@ onMounted(() => {
         <div class="plaza-hero__posters" aria-hidden="true">
           <figure class="hero-poster hero-poster--left">
             <PosterImage
-              src="/posters/the-wandering-earth-2.svg"
+              src="/posters/the-wandering-earth-2.jpg"
               alt="流浪地球2 海报"
               title="流浪地球2"
             />
           </figure>
           <figure class="hero-poster hero-poster--center">
-            <PosterImage src="/posters/ne-zha-2.svg" alt="哪吒之魔童闹海 海报" title="哪吒之魔童闹海" />
+            <PosterImage src="/posters/ne-zha-2.jpg" alt="哪吒之魔童闹海 海报" title="哪吒之魔童闹海" />
           </figure>
           <figure class="hero-poster hero-poster--right">
             <PosterImage
-              src="/posters/creation-of-the-gods.svg"
+              src="/posters/creation-of-the-gods.jpg"
               alt="封神第一部 海报"
               title="封神第一部"
             />

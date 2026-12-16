@@ -412,7 +412,7 @@ onMounted(loadMovies)
             <el-input
               v-model="form.posterUrl"
               maxlength="500"
-              placeholder="如 /posters/interstellar.svg"
+              placeholder="如 /posters/interstellar.jpg"
             />
           </el-form-item>
           <el-form-item label="简介" prop="description" class="span-2">
